@@ -11,6 +11,10 @@ export default defineConfig({
   // Keep Rolldown's HTML input and project root in the same path space.
   root: __dirname,
   plugins: [react()],
+  build: {
+    // The canonical source root can be read-only in a Bazel Linux sandbox.
+    outDir: process.env.BAZEL_BINDIR ? path.resolve(process.cwd(), 'dist') : 'dist',
+  },
   resolve: {
     // Linked chat sources and Bazel runfiles must share the app's React runtime.
     dedupe: ['react', 'react-dom'],
