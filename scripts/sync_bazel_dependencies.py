@@ -2,6 +2,7 @@
 """Keep Bazel's optional dependency metadata aligned with the Cargo project."""
 
 import argparse
+import ast
 import json
 from pathlib import Path
 import tomllib
@@ -10,6 +11,31 @@ import tomllib
 ROOT = Path(__file__).absolute().parents[1]
 BAZEL_DIR = ROOT / "tools" / "bazel"
 FEATURES = ("aws", "rocksdb", "cpu-profile", "heap-profile")
+
+
+def module_versions(path, function, name_field):
+    versions = {}
+    for node in ast.walk(ast.parse(path.read_text())):
+        if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Name):
+            continue
+        if node.func.id != function:
+            continue
+        fields = {arg.arg: ast.literal_eval(arg.value) for arg in node.keywords
+                  if arg.arg in (name_field, "version")}
+        if "version" in fields:
+            versions[fields[name_field]] = fields["version"]
+    return versions
+
+
+def check_module_overrides():
+    pins = module_versions(BAZEL_DIR / "modules" / "deps.MODULE.bazel", "bazel_dep", "name")
+    overrides = module_versions(ROOT / "MODULE.bazel", "single_version_override", "module_name")
+    for name, version in overrides.items():
+        if name in pins and pins[name] != version:
+            raise ValueError(
+                f"{name} override {version} differs from Dependabot module pin {pins[name]}. "
+                "Update the compatibility override with the module pin, or remove its patch."
+            )
 
 
 def feature_dependencies():
@@ -102,6 +128,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    try:
+        check_module_overrides()
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
     expected = manifest()
     if args.check:
         if (BAZEL_DIR / "Cargo.toml").read_text() != expected:

@@ -79,7 +79,7 @@ class ConnectorSpec(_message.Message):
     enabled: bool
     match_fields: _containers.ScalarMap[str, str]
     consumer: _routing_pb2.MessageConsumer
-    def __init__(self, class_ref: _Optional[_Union[_common_pb2.ResourceRef, _Mapping]] = ..., enabled: bool = ..., match_fields: _Optional[_Mapping[str, str]] = ..., consumer: _Optional[_Union[_routing_pb2.MessageConsumer, _Mapping]] = ...) -> None: ...
+    def __init__(self, class_ref: _Optional[_Union[_common_pb2.ResourceRef, _Mapping]] = ..., enabled: _Optional[bool] = ..., match_fields: _Optional[_Mapping[str, str]] = ..., consumer: _Optional[_Union[_routing_pb2.MessageConsumer, _Mapping]] = ...) -> None: ...
 
 class ConnectorStatus(_message.Message):
     __slots__ = ("observed_generation", "phase", "conditions", "compiled_route_ids")

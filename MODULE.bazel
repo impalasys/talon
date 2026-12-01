@@ -5,6 +5,15 @@ module(
 
 include("//tools/bazel/modules:deps.MODULE.bazel")
 
+# Restore protobuf 34's exclusion of its unused native Rust extension. Talon
+# uses prost; rules_rust 0.75 requires transitive crate extensions to be locked.
+single_version_override(
+    module_name = "protobuf",
+    version = "36.2",
+    patches = ["//tools/bazel:protobuf-rust-module.patch"],
+    patch_strip = 1,
+)
+
 python = use_extension("@rules_python//python/extensions:python.bzl", "python")
 python.toolchain(python_version = "3.13")
 

@@ -39,7 +39,7 @@ class ScheduleSpec(_message.Message):
     input_message: str
     enabled: bool
     input_json: str
-    def __init__(self, kind: _Optional[str] = ..., cron: _Optional[str] = ..., interval_seconds: _Optional[int] = ..., run_at: _Optional[str] = ..., timezone: _Optional[str] = ..., target: _Optional[_Union[ScheduleTarget, _Mapping]] = ..., input_message: _Optional[str] = ..., enabled: bool = ..., input_json: _Optional[str] = ...) -> None: ...
+    def __init__(self, kind: _Optional[str] = ..., cron: _Optional[str] = ..., interval_seconds: _Optional[int] = ..., run_at: _Optional[str] = ..., timezone: _Optional[str] = ..., target: _Optional[_Union[ScheduleTarget, _Mapping]] = ..., input_message: _Optional[str] = ..., enabled: _Optional[bool] = ..., input_json: _Optional[str] = ...) -> None: ...
 
 class ScheduleStatus(_message.Message):
     __slots__ = ("observed_generation", "phase", "conditions", "revision", "next_run_at", "backend_handle", "backend_armed", "last_run_at", "last_session_id", "last_error", "claimed_run_at", "claim_expires_at", "recent_events")
@@ -69,7 +69,7 @@ class ScheduleStatus(_message.Message):
     claimed_run_at: int
     claim_expires_at: int
     recent_events: _containers.RepeatedCompositeFieldContainer[ScheduleEvent]
-    def __init__(self, observed_generation: _Optional[int] = ..., phase: _Optional[str] = ..., conditions: _Optional[_Iterable[_Union[_common_pb2.ResourceCondition, _Mapping]]] = ..., revision: _Optional[int] = ..., next_run_at: _Optional[int] = ..., backend_handle: _Optional[str] = ..., backend_armed: bool = ..., last_run_at: _Optional[int] = ..., last_session_id: _Optional[str] = ..., last_error: _Optional[str] = ..., claimed_run_at: _Optional[int] = ..., claim_expires_at: _Optional[int] = ..., recent_events: _Optional[_Iterable[_Union[ScheduleEvent, _Mapping]]] = ...) -> None: ...
+    def __init__(self, observed_generation: _Optional[int] = ..., phase: _Optional[str] = ..., conditions: _Optional[_Iterable[_Union[_common_pb2.ResourceCondition, _Mapping]]] = ..., revision: _Optional[int] = ..., next_run_at: _Optional[int] = ..., backend_handle: _Optional[str] = ..., backend_armed: _Optional[bool] = ..., last_run_at: _Optional[int] = ..., last_session_id: _Optional[str] = ..., last_error: _Optional[str] = ..., claimed_run_at: _Optional[int] = ..., claim_expires_at: _Optional[int] = ..., recent_events: _Optional[_Iterable[_Union[ScheduleEvent, _Mapping]]] = ...) -> None: ...
 
 class ScheduleEvent(_message.Message):
     __slots__ = ("timestamp", "phase", "outcome", "detail")

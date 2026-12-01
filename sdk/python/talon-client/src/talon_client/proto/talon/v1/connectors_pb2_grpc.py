@@ -5,7 +5,7 @@ import warnings
 
 from talon_client.proto.external import connectors_pb2 as proto_dot_external_dot_connectors__pb2
 
-GRPC_GENERATED_VERSION = '1.76.0'
+GRPC_GENERATED_VERSION = '1.85.4'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -25,7 +25,7 @@ if _version_not_supported:
     )
 
 
-class ConnectorServiceStub(object):
+class ConnectorServiceStub:
     """ConnectorService is implemented by Talon's gateway for callbacks from an
     external connector service. The connector service owns provider-specific
     webhooks and OAuth/runtime details; Talon owns routing into Sessions and
@@ -50,7 +50,7 @@ class ConnectorServiceStub(object):
                 _registered_method=True)
 
 
-class ConnectorServiceServicer(object):
+class ConnectorServiceServicer:
     """ConnectorService is implemented by Talon's gateway for callbacks from an
     external connector service. The connector service owns provider-specific
     webhooks and OAuth/runtime details; Talon owns routing into Sessions and
@@ -96,7 +96,7 @@ def add_ConnectorServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class ConnectorService(object):
+class ConnectorService:
     """ConnectorService is implemented by Talon's gateway for callbacks from an
     external connector service. The connector service owns provider-specific
     webhooks and OAuth/runtime details; Talon owns routing into Sessions and

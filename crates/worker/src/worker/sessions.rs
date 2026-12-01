@@ -235,7 +235,7 @@ impl WorkerEventHandler {
         self.session_cancellations
             .insert(cancellation_key.clone(), cancellation_token.clone())
             .await;
-        let reply_msg_id = talon::control::uuid::session_message_id();
+        let reply_msg_id = talon::control::uuid::session_message_id_after(&event.message_id);
         let reply_msg_key = talon::control::keys::session_message(
             ns,
             &event.agent,

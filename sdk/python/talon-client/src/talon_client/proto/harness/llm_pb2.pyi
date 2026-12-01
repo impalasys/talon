@@ -94,7 +94,7 @@ class ChatRequest(_message.Message):
     thinking: _agents_pb2.ThinkingConfig
     previous_response_id: str
     zero_data_retention: bool
-    def __init__(self, messages: _Optional[_Iterable[_Union[ChatMessage, _Mapping]]] = ..., tools: _Optional[_Iterable[_Union[Tool, _Mapping]]] = ..., thinking: _Optional[_Union[_agents_pb2.ThinkingConfig, _Mapping]] = ..., previous_response_id: _Optional[str] = ..., zero_data_retention: bool = ...) -> None: ...
+    def __init__(self, messages: _Optional[_Iterable[_Union[ChatMessage, _Mapping]]] = ..., tools: _Optional[_Iterable[_Union[Tool, _Mapping]]] = ..., thinking: _Optional[_Union[_agents_pb2.ThinkingConfig, _Mapping]] = ..., previous_response_id: _Optional[str] = ..., zero_data_retention: _Optional[bool] = ...) -> None: ...
 
 class ChatStreamEvent(_message.Message):
     __slots__ = ("text_delta", "reasoning_delta", "tool_call_delta", "usage", "encrypted_reasoning")

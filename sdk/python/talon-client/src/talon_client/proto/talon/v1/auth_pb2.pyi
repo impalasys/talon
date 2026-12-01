@@ -17,7 +17,7 @@ class GetSsoConfigResponse(_message.Message):
     GOOGLE_WEB_CLIENT_ID_FIELD_NUMBER: _ClassVar[int]
     google_sso_enabled: bool
     google_web_client_id: str
-    def __init__(self, google_sso_enabled: bool = ..., google_web_client_id: _Optional[str] = ...) -> None: ...
+    def __init__(self, google_sso_enabled: _Optional[bool] = ..., google_web_client_id: _Optional[str] = ...) -> None: ...
 
 class ExchangeOidcTokenRequest(_message.Message):
     __slots__ = ("id_token", "trust", "client_type")

@@ -252,6 +252,15 @@ has no module lockfile, lets it propose version changes without that failing
 regeneration step. The root lockfile remains checked in and must be regenerated
 from the full checkout before merging a module update.
 
+Protobuf 36 enables an unlocked native Rust extension that cannot be evaluated
+by rules_rust 0.75 during `bazel mod deps`. Talon uses prost for Rust bindings;
+`tools/bazel/protobuf-rust-module.patch` restores protobuf 34's exclusion of that
+unused extension. The root's versioned compatibility override limits this module
+patch to the selected release. `dependency_sync_test` checks that its version
+matches the Dependabot pin, so a later update cannot silently retain an older
+compiler. Update both versions together, and remove the patch and override when
+upstream supplies a compatible extension or excludes it from downstream modules.
+
 Dependabot does not run Talon's repository-specific generation steps. Before
 approving a dependency PR, inspect which manifest it changed and regenerate the
 corresponding Bazel inputs using the commands above:
