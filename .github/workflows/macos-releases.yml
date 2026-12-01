@@ -64,7 +64,7 @@ jobs:
             archive.getmember("package/package.json")
         PY
     - name: Upload binary artifact bundle
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: talon-darwin-arm64-${{ github.sha }}
         path: |

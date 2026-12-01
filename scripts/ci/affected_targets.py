@@ -156,7 +156,8 @@ def global_change(path: str) -> bool:
                  ".bazelversion", ".bazelignore", "buildbuddy.yaml", "pnpm-lock.yaml", "pnpm-workspace.yaml", "package.json",
                  "Cargo.toml", "Cargo.lock", "requirements.lock", "requirements.in", "requirements.txt", "maven_install.json",
                  "go.work", "go.work.sum", "go.mod", "go.sum"}
-        or name.startswith(".bazelrc") or path.endswith(".bzl") or path.startswith(("scripts/ci/", ".github/"))
+        or name.endswith(".MODULE.bazel") or name.startswith(".bazelrc")
+        or path.endswith(".bzl") or path.startswith(("scripts/ci/", ".github/"))
     )
 
 
