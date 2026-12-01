@@ -18,7 +18,7 @@ futures =  "0.3"
 mime_guess =  "2"
 monty-pool =  "0.0.21"
 monty-types =  "0.0.21"
-opentelemetry =  "0.32"
+opentelemetry =  "0.33"
 prost =  "0.13"
 redb =  "1.0"
 reqwest =  { version = "0.11", default-features = false, features = ["json", "rustls-tls", "stream"] }
@@ -32,7 +32,7 @@ tempfile =  "3.0"
 tokio =  { version = "1.0", features = ["full"] }
 tokio-util =  { version = "0.7.18", features = ["rt"] }
 tracing =  "0.1"
-tracing-opentelemetry =  "0.33"
+tracing-opentelemetry =  "0.34"
 url =  "2"
 urlencoding =  "2.1"
 config = { path = "../config" }
