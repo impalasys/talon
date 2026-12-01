@@ -3051,6 +3051,7 @@ dependencies = [
  "serde_json",
  "serde_yaml",
  "sha2 0.10.9",
+ "sse-stream 0.2.6",
  "sse-stream 0.3.0",
  "tempfile",
  "test-support",
