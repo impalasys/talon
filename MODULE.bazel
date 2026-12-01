@@ -33,11 +33,11 @@ use_repo(go_deps, "com_github_golang_jwt_jwt_v5", "org_golang_google_grpc", "org
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
     artifacts = [
-        "com.google.protobuf:protobuf-java:4.34.1",
-        "io.grpc:grpc-api:1.76.0",
-        "io.grpc:grpc-stub:1.76.0",
-        "io.grpc:grpc-protobuf:1.76.0",
-        "io.grpc:grpc-netty-shaded:1.76.0",
+        "com.google.protobuf:protobuf-java:4.36.2",
+        "io.grpc:grpc-api:1.86.0",
+        "io.grpc:grpc-stub:1.86.0",
+        "io.grpc:grpc-protobuf:1.86.0",
+        "io.grpc:grpc-netty-shaded:1.86.0",
         "org.apache.tomcat:annotations-api:6.0.53",
         "org.junit.jupiter:junit-jupiter:5.13.4",
         "org.junit.platform:junit-platform-console-standalone:1.13.4",
@@ -96,29 +96,29 @@ http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_
 http_file(
     name = "grpc_java_linux_x86_64",
     executable = True,
-    sha256 = "01926d84912cb0073abd9b3104675416d30f2b1757376b526fa0dfbb94272218",
-    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.76.0/protoc-gen-grpc-java-1.76.0-linux-x86_64.exe"],
+    sha256 = "d3371fe26b3682a8c6b4d740e8db512e43cb5e80efdb7efe91b6b191bb1ce07e",
+    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.86.0/protoc-gen-grpc-java-1.86.0-linux-x86_64.exe"],
 )
 
 http_file(
     name = "grpc_java_linux_aarch_64",
     executable = True,
-    sha256 = "3a692ad56221ad4ba9a5e98a07ca91e6766c93b047d68653c4468c4cccae8a14",
-    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.76.0/protoc-gen-grpc-java-1.76.0-linux-aarch_64.exe"],
+    sha256 = "29f42e37d1929a646cc1ee8fba41ebb1d03c97e2fa6f322ff986caa7e0c7dd74",
+    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.86.0/protoc-gen-grpc-java-1.86.0-linux-aarch_64.exe"],
 )
 
 http_file(
     name = "grpc_java_osx_x86_64",
     executable = True,
-    sha256 = "8100c67d1ea547fc34dd638db20876921349df99c42608fdfdcf1cef15c1d6ff",
-    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.76.0/protoc-gen-grpc-java-1.76.0-osx-x86_64.exe"],
+    sha256 = "ae63d686ca08012103cc4f6c553e04c7d63d62610442acf442ee32476fbb5b04",
+    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.86.0/protoc-gen-grpc-java-1.86.0-osx-x86_64.exe"],
 )
 
 http_file(
     name = "grpc_java_osx_aarch_64",
     executable = True,
-    sha256 = "8100c67d1ea547fc34dd638db20876921349df99c42608fdfdcf1cef15c1d6ff",
-    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.76.0/protoc-gen-grpc-java-1.76.0-osx-aarch_64.exe"],
+    sha256 = "ae63d686ca08012103cc4f6c553e04c7d63d62610442acf442ee32476fbb5b04",
+    urls = ["https://repo.maven.apache.org/maven2/io/grpc/protoc-gen-grpc-java/1.86.0/protoc-gen-grpc-java-1.86.0-osx-aarch_64.exe"],
 )
 
 oci = use_extension("@rules_oci//oci:extensions.bzl", "oci")
