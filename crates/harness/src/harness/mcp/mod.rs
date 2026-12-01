@@ -25,7 +25,8 @@ use rmcp::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use sse_stream::{Error as SseError, Sse, SseStream};
+use sse_stream::SseByteStream;
+use sse_stream_rmcp::{Error as SseError, Sse};
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -297,6 +298,26 @@ pub fn content_type_matches(value: &reqwest::header::HeaderValue, expected: &str
         .unwrap_or(false)
 }
 
+// Decode with SSE 0.3 while preserving the event types required by RMCP 1.x.
+fn mcp_sse_stream<S, E>(stream: S) -> BoxStream<'static, Result<Sse, SseError>>
+where
+    S: futures::Stream<Item = Result<axum::body::Bytes, E>> + Send + 'static,
+    E: std::error::Error + Send + Sync + 'static,
+{
+    SseByteStream::new(stream)
+        .map(|result| {
+            result
+                .map(|event| Sse {
+                    event: event.event,
+                    data: event.data,
+                    id: event.id,
+                    retry: event.retry,
+                })
+                .map_err(|error| SseError::Body(Box::new(error)))
+        })
+        .boxed()
+}
+
 impl StreamableHttpClient for AuthenticatedReqwestClient {
     type Error = reqwest::Error;
 
@@ -343,7 +364,7 @@ impl StreamableHttpClient for AuthenticatedReqwestClient {
             None => return Err(StreamableHttpError::UnexpectedContentType(None)),
         }
 
-        Ok(SseStream::from_byte_stream(response.bytes_stream()).boxed())
+        Ok(mcp_sse_stream(response.bytes_stream()))
     }
 
     async fn delete_session(
@@ -424,7 +445,7 @@ impl StreamableHttpClient for AuthenticatedReqwestClient {
         match content_type {
             Some(ct) if content_type_matches(ct, MCP_EVENT_STREAM_MIME_TYPE) => {
                 Ok(StreamableHttpPostResponse::Sse(
-                    SseStream::from_byte_stream(response.bytes_stream()).boxed(),
+                    mcp_sse_stream(response.bytes_stream()),
                     session_id,
                 ))
             }
