@@ -77,6 +77,11 @@ def read_optional(path):
     return path.read_text() if path.exists() else None
 
 
+def toolchain_inputs(workspace):
+    return b''.join((workspace / path).read_bytes() for path in (
+        'MODULE.bazel', 'tools/bazel/modules/deps.MODULE.bazel', '.bazelversion'))
+
+
 @contextmanager
 def worktree_lock(workspace):
     state = workspace / STATE
@@ -194,8 +199,7 @@ def add_sysroot(project, workspace, bazel, execution_root):
     root = project['sysroot_src']
     saved = json.loads(state.read_text()) if state.exists() else {}
     version = subprocess.check_output([str(Path(project['sysroot']) / 'bin/rustc'), '-vV'], text=True)
-    fingerprint = hashlib.sha256((workspace / 'MODULE.bazel').read_bytes() +
-                                 (workspace / '.bazelversion').read_bytes() +
+    fingerprint = hashlib.sha256(toolchain_inputs(workspace) +
                                  (Path(root) / 'Cargo.lock').read_bytes() + version.encode()).hexdigest()
     if (saved.get('source') != root or not saved.get('pinned_cargo') or
             saved.get('fingerprint') != fingerprint or
@@ -251,8 +255,7 @@ def refresh(workspace, bazel, config, setup=False):
     state.mkdir(exist_ok=True)
     tools_path = state / 'tools.json'
     version_path = state / 'toolchain-inputs.txt'
-    version = hashlib.sha256((workspace / 'MODULE.bazel').read_bytes() +
-                             (workspace / '.bazelversion').read_bytes()).hexdigest()
+    version = hashlib.sha256(toolchain_inputs(workspace)).hexdigest()
     tools = json.loads(tools_path.read_text()) if tools_path.exists() else {}
     paths = [tools.get(key, '') for key in ['rust-analyzer.server.path', 'rust-analyzer.procMacro.server']]
     paths.append(next(iter(tools.get('rust-analyzer.rustfmt.overrideCommand', [])), ''))

@@ -242,6 +242,16 @@ multi-directory block is not an ecosystem-wide PR budget: each directory can
 have its own update stream. Major updates remain separate and require review;
 nothing is automatically merged.
 
+The Bazel job scans `tools/bazel/modules/deps.MODULE.bazel`, which the root
+`MODULE.bazel` includes as its single source of module version pins. Keep
+`bazel_dep` declarations in that fragment. Dependabot's Bazel updater copies
+only selected inputs into a temporary workspace before regenerating a present
+`MODULE.bazel.lock`; it does not fetch all the Cargo, Go, Python, and pnpm inputs
+needed by Talon's module extensions. Scanning the fragment's directory, which
+has no module lockfile, lets it propose version changes without that failing
+regeneration step. The root lockfile remains checked in and must be regenerated
+from the full checkout before merging a module update.
+
 Dependabot does not run Talon's repository-specific generation steps. Before
 approving a dependency PR, inspect which manifest it changed and regenerate the
 corresponding Bazel inputs using the commands above:
@@ -255,7 +265,8 @@ corresponding Bazel inputs using the commands above:
   Bazel requirements aligned when updating a dependency used by those tests.
 - Java changes: align the SDK Gradle versions and matching Maven artifacts in
   `MODULE.bazel`, then repin `tools/bazel/maven_install.json`.
-- Bazel module changes: run `bazel build //:binaries` and commit any resulting
+- Bazel module changes in `tools/bazel/modules/deps.MODULE.bazel`: run `bazel mod deps`
+  and `bazel build //:binaries` from the repository root, then commit resulting
   `MODULE.bazel.lock` changes. JavaScript updates use the root `pnpm-lock.yaml`;
   the root updater includes workspace members such as `dockerfiles/acp`.
 

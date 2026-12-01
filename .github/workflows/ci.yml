@@ -37,58 +37,58 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           BUILDBUDDY_API_KEY: ${{ secrets.BUILDBUDDY_API_KEY }}
         run: python3 scripts/ci/fetch_ci_artifacts.py --output "$RUNNER_TEMP/buildbuddy"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: buildbuddy-metadata
           path: ${{ runner.temp }}/buildbuddy/pr.json
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.images == 'true'
         with:
           name: linux-ci-images
           path: ${{ runner.temp }}/buildbuddy/images/
           if-no-files-found: error
           retention-days: 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.release == 'true'
         with:
           name: linux-ci-release-archives
           path: ${{ runner.temp }}/buildbuddy/release/
           if-no-files-found: error
           retention-days: 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.storybook == 'true'
         with:
           name: talon-chat-storybook
           path: ${{ runner.temp }}/buildbuddy/storybook/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.sightline_static_export == 'true'
         with:
           name: sightline-static-export
           path: ${{ runner.temp }}/buildbuddy/sightline-static-export/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.sightline_e2e_screenshots == 'true'
         with:
           name: sightline-e2e-screenshots
           path: ${{ runner.temp }}/buildbuddy/sightline-e2e-screenshots/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.sightline_e2e_dark_preview == 'true'
         with:
           name: sightline-e2e-dark-preview
           path: ${{ runner.temp }}/buildbuddy/sightline-e2e-dark-preview/
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.talon_chat_storybook_screenshots == 'true'
         with:
           name: talon-chat-storybook-screenshots
           path: ${{ runner.temp }}/buildbuddy/talon-chat-storybook-screenshots/
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.fetch.outputs.benchmark == 'true'
         with:
           name: talon-1vcpu-benchmark-${{ steps.fetch.outputs.head }}
@@ -104,7 +104,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: linux-ci-images
           path: images
@@ -137,7 +137,7 @@ jobs:
     needs: artifacts
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: sightline-static-export
           path: ui/dist
@@ -168,7 +168,7 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: talon-chat-storybook
           path: packages/talon-chat/storybook-static
@@ -235,7 +235,7 @@ jobs:
             archive.getmember("package/package.json")
         PY
     - name: Upload binary artifact bundle
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: talon-linux-x86_64-${{ github.sha }}
         path: |
