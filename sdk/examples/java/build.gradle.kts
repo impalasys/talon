@@ -14,6 +14,6 @@ application {
 dependencies {
     implementation("systems.impala:talon-client:0.1.0")
     implementation("systems.impala:talon-server:0.1.0")
-    implementation("io.grpc:grpc-netty-shaded:1.76.0")
+    implementation("io.grpc:grpc-netty-shaded:1.86.0")
 }
 
