@@ -90,7 +90,7 @@ jobs:
 
       - name: Download benchmark results
         if: steps.meta.outputs.artifact_name != ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: ${{ steps.meta.outputs.artifact_name }}
           path: report-data
@@ -310,7 +310,7 @@ jobs:
 
       - name: Download Sightline screenshots
         if: steps.meta.outputs.full_name != ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: ${{ steps.meta.outputs.full_name }}
           path: report-data/full
@@ -319,7 +319,7 @@ jobs:
 
       - name: Download Sightline dark preview
         if: steps.meta.outputs.preview_name != ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: ${{ steps.meta.outputs.preview_name }}
           path: report-data/preview
@@ -549,7 +549,7 @@ jobs:
 
       - name: Download Talon Chat screenshots
         if: steps.meta.outputs.artifact_name != ''
-        uses: actions/download-artifact@v5
+        uses: actions/download-artifact@v8
         with:
           name: ${{ steps.meta.outputs.artifact_name }}
           path: report-data

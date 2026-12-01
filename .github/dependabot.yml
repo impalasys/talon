@@ -66,8 +66,10 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
 
+  # Update the included version pins without attempting to regenerate the root
+  # lockfile in Dependabot's partial checkout. Repin from a full checkout.
   - package-ecosystem: bazel
-    directory: /
+    directory: /tools/bazel/modules
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
