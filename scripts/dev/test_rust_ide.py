@@ -333,6 +333,9 @@ class RustIdeTest(unittest.TestCase):
     def test_sysroot_cache_fingerprint_invalidates_same_path_toolchain_changes(self):
         (self.root / ide.STATE).mkdir()
         (self.root / 'MODULE.bazel').write_text('rust 1.95.0')
+        pins = self.root / 'tools/bazel/modules/deps.MODULE.bazel'
+        pins.parent.mkdir(parents=True)
+        pins.write_text('rules_rust 0.75.0')
         (self.root / '.bazelversion').write_text('9.3.2')
         library = self.root / 'library'
         library.mkdir()
@@ -350,15 +353,18 @@ class RustIdeTest(unittest.TestCase):
             (self.root / 'MODULE.bazel').write_text('rust 1.96.0')
             ide.add_sysroot(project, self.root, 'bazel', self.root)
             self.assertEqual(metadata.call_count, 2)
-            version.return_value = 'rustc 1.96.0'
+            pins.write_text('rules_rust 0.76.0')
             ide.add_sysroot(project, self.root, 'bazel', self.root)
             self.assertEqual(metadata.call_count, 3)
-            (library / 'Cargo.lock').write_text('new lockfile')
+            version.return_value = 'rustc 1.96.0'
             ide.add_sysroot(project, self.root, 'bazel', self.root)
             self.assertEqual(metadata.call_count, 4)
-            source.unlink()
+            (library / 'Cargo.lock').write_text('new lockfile')
             ide.add_sysroot(project, self.root, 'bazel', self.root)
             self.assertEqual(metadata.call_count, 5)
+            source.unlink()
+            ide.add_sysroot(project, self.root, 'bazel', self.root)
+            self.assertEqual(metadata.call_count, 6)
 
 
 if __name__ == '__main__':
