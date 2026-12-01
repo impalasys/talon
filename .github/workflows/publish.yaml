@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Download talon-node binaries
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         pattern: talon-node-*
         path: dist
@@ -196,7 +196,7 @@ jobs:
       uses: dtolnay/rust-toolchain@stable
     - name: Download talon-node binaries
       if: needs.detect.outputs.rust_server_changed == 'true'
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         pattern: talon-node-*
         path: dist
@@ -251,7 +251,7 @@ jobs:
       run: npm install -g npm@latest
     - name: Download talon-node binaries
       if: needs.detect.outputs.js_node_linux_changed == 'true' || needs.detect.outputs.js_node_darwin_changed == 'true'
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@v8
       with:
         pattern: talon-node-*
         path: dist
