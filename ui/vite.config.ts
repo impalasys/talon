@@ -2,11 +2,14 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = realpathSync(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.resolve(__dirname, '..');
 
 export default defineConfig({
+  // Keep Rolldown's HTML input and project root in the same path space.
+  root: __dirname,
   plugins: [react()],
   resolve: {
     // Linked chat sources and Bazel runfiles must share the app's React runtime.
