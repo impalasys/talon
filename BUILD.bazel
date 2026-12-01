@@ -14,6 +14,7 @@ load("//tools/bazel:production.bzl", "production_filegroup")
 package(default_visibility = ["//visibility:public"])
 
 exports_files([
+    "MODULE.bazel",
     "Cargo.toml",
     "Cargo.lock",
     "package.json",

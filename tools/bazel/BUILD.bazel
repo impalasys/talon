@@ -5,6 +5,7 @@ load(":protoc.bzl", "protoc_binary")
 
 exports_files([
     "Cargo.toml",
+    "protobuf-rust-module.patch",
     "requirements.lock",
 ])
 

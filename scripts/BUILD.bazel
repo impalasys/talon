@@ -41,9 +41,11 @@ py_test(
     srcs = ["sync_bazel_dependencies.py"],
     args = ["--check"],
     data = [
+        "//:MODULE.bazel",
         "//:Cargo.toml",
         "//:internal_cargo_manifests",
         "//tools/bazel:Cargo.toml",
+        "//tools/bazel/modules:deps.MODULE.bazel",
     ],
     main = "sync_bazel_dependencies.py",
 )
