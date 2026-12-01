@@ -525,7 +525,7 @@ def start_postgres_pubsub_stack(
     worker_proc: subprocess.Popen[Any] | None = None
     try:
         postgres = PostgresContainer(
-            "postgres:15-alpine",
+            "postgres:19-alpine",
             dbname="talon",
             username="talon",
             password="password",
