@@ -61,7 +61,7 @@ class UsageLimitStatus(_message.Message):
     remaining: int
     exceeded: bool
     subject_scope: str
-    def __init__(self, selector: _Optional[_Union[UsageSelector, _Mapping]] = ..., metric: _Optional[str] = ..., max: _Optional[int] = ..., window: _Optional[str] = ..., window_start: _Optional[int] = ..., reset_at: _Optional[int] = ..., used: _Optional[int] = ..., remaining: _Optional[int] = ..., exceeded: bool = ..., subject_scope: _Optional[str] = ...) -> None: ...
+    def __init__(self, selector: _Optional[_Union[UsageSelector, _Mapping]] = ..., metric: _Optional[str] = ..., max: _Optional[int] = ..., window: _Optional[str] = ..., window_start: _Optional[int] = ..., reset_at: _Optional[int] = ..., used: _Optional[int] = ..., remaining: _Optional[int] = ..., exceeded: _Optional[bool] = ..., subject_scope: _Optional[str] = ...) -> None: ...
 
 class UsagePolicyStatus(_message.Message):
     __slots__ = ("observed_generation", "phase", "conditions", "hard")

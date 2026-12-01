@@ -6,7 +6,7 @@ import warnings
 from talon_client.proto import events_pb2 as proto_dot_events__pb2
 from talon_client.proto.talon.v1 import channels_pb2 as proto_dot_talon_dot_v1_dot_channels__pb2
 
-GRPC_GENERATED_VERSION = '1.76.0'
+GRPC_GENERATED_VERSION = '1.85.4'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -26,7 +26,7 @@ if _version_not_supported:
     )
 
 
-class ChannelServiceStub(object):
+class ChannelServiceStub:
     """Missing associated documentation comment in .proto file."""
 
     def __init__(self, channel):
@@ -57,7 +57,7 @@ class ChannelServiceStub(object):
                 _registered_method=True)
 
 
-class ChannelServiceServicer(object):
+class ChannelServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def PostMessage(self, request, context):
@@ -115,7 +115,7 @@ def add_ChannelServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class ChannelService(object):
+class ChannelService:
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod

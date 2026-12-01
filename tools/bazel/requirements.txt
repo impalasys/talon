@@ -1,5 +1,5 @@
 -r ../../tests/requirements.txt
-protobuf>=6.33,<7
+protobuf>=7.35.1,<8
 pytest>=8,<9
 hatchling==1.33.0
 PyYAML>=6,<7
