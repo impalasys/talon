@@ -2,12 +2,19 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = realpathSync(path.dirname(fileURLToPath(import.meta.url)));
 const repoRoot = path.resolve(__dirname, '..');
 
 export default defineConfig({
+  // Keep Rolldown's HTML input and project root in the same path space.
+  root: __dirname,
   plugins: [react()],
+  build: {
+    // The canonical source root can be read-only in a Bazel Linux sandbox.
+    outDir: process.env.BAZEL_BINDIR ? path.resolve(process.cwd(), 'dist') : 'dist',
+  },
   resolve: {
     // Linked chat sources and Bazel runfiles must share the app's React runtime.
     dedupe: ['react', 'react-dom'],
