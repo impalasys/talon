@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - name: Resolve PR and benchmark artifact
         id: meta
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -99,7 +99,7 @@ jobs:
 
       - name: Comment benchmark results
         if: steps.meta.outputs.pr_number != '' && steps.meta.outputs.artifact_name != ''
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.meta.outputs.pr_number }}
           RUN_URL: ${{ github.event.workflow_run.html_url }}
@@ -234,7 +234,7 @@ jobs:
           persist-credentials: false
       - name: Resolve PR and screenshot artifacts
         id: meta
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -329,7 +329,7 @@ jobs:
       - name: Publish Sightline preview branch
         id: preview
         if: steps.meta.outputs.pr_number != '' && steps.meta.outputs.preview_name != ''
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.meta.outputs.pr_number }}
           BASE_REF: ${{ steps.meta.outputs.base_ref }}
@@ -418,7 +418,7 @@ jobs:
 
       - name: Comment Sightline screenshot links
         if: steps.meta.outputs.pr_number != '' && (steps.meta.outputs.full_url != '' || steps.meta.outputs.preview_url != '')
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.meta.outputs.pr_number }}
           FULL_URL: ${{ steps.meta.outputs.full_url }}
@@ -494,7 +494,7 @@ jobs:
           persist-credentials: false
       - name: Resolve PR and screenshot artifact
         id: meta
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -558,7 +558,7 @@ jobs:
 
       - name: Comment Talon Chat artifact link
         if: steps.meta.outputs.pr_number != '' && steps.meta.outputs.artifact_url != ''
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           PR_NUMBER: ${{ steps.meta.outputs.pr_number }}
           ARTIFACT_URL: ${{ steps.meta.outputs.artifact_url }}
