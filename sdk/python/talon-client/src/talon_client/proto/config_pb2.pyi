@@ -67,7 +67,7 @@ class CapabilityGate(_message.Message):
         VALUE_FIELD_NUMBER: _ClassVar[int]
         key: str
         value: bool
-        def __init__(self, key: _Optional[str] = ..., value: bool = ...) -> None: ...
+        def __init__(self, key: _Optional[str] = ..., value: _Optional[bool] = ...) -> None: ...
     ACTIONS_FIELD_NUMBER: _ClassVar[int]
     actions: _containers.ScalarMap[str, bool]
     def __init__(self, actions: _Optional[_Mapping[str, bool]] = ...) -> None: ...
@@ -154,7 +154,7 @@ class ControllerConfig(_message.Message):
     WORKERS_FIELD_NUMBER: _ClassVar[int]
     enabled: bool
     workers: int
-    def __init__(self, enabled: bool = ..., workers: _Optional[int] = ...) -> None: ...
+    def __init__(self, enabled: _Optional[bool] = ..., workers: _Optional[int] = ...) -> None: ...
 
 class LlmProviderConfig(_message.Message):
     __slots__ = ("openai", "anthropic", "google", "openai_compatible")
@@ -324,7 +324,7 @@ class S3ObjectStoreConfig(_message.Message):
     region: str
     endpoint_url: str
     force_path_style: bool
-    def __init__(self, bucket: _Optional[str] = ..., prefix: _Optional[str] = ..., region: _Optional[str] = ..., endpoint_url: _Optional[str] = ..., force_path_style: bool = ...) -> None: ...
+    def __init__(self, bucket: _Optional[str] = ..., prefix: _Optional[str] = ..., region: _Optional[str] = ..., endpoint_url: _Optional[str] = ..., force_path_style: _Optional[bool] = ...) -> None: ...
 
 class ObjectStoreConfig(_message.Message):
     __slots__ = ("local", "gcs", "s3")

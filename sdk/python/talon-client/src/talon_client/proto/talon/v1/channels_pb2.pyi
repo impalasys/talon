@@ -91,7 +91,7 @@ class ListChannelMessagesResponse(_message.Message):
     messages: _containers.RepeatedCompositeFieldContainer[_data_pb2.ChannelMessage]
     has_more: bool
     next_before_message_id: str
-    def __init__(self, messages: _Optional[_Iterable[_Union[_data_pb2.ChannelMessage, _Mapping]]] = ..., has_more: bool = ..., next_before_message_id: _Optional[str] = ...) -> None: ...
+    def __init__(self, messages: _Optional[_Iterable[_Union[_data_pb2.ChannelMessage, _Mapping]]] = ..., has_more: _Optional[bool] = ..., next_before_message_id: _Optional[str] = ...) -> None: ...
 
 class StreamChannelEventsRequest(_message.Message):
     __slots__ = ("ns", "channel")

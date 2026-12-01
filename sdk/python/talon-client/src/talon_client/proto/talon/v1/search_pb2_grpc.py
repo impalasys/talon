@@ -5,7 +5,7 @@ import warnings
 
 from talon_client.proto.talon.v1 import search_pb2 as proto_dot_talon_dot_v1_dot_search__pb2
 
-GRPC_GENERATED_VERSION = '1.76.0'
+GRPC_GENERATED_VERSION = '1.85.4'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -25,7 +25,7 @@ if _version_not_supported:
     )
 
 
-class SearchServiceStub(object):
+class SearchServiceStub:
     """Missing associated documentation comment in .proto file."""
 
     def __init__(self, channel):
@@ -46,7 +46,7 @@ class SearchServiceStub(object):
                 _registered_method=True)
 
 
-class SearchServiceServicer(object):
+class SearchServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def Search(self, request, context):
@@ -82,7 +82,7 @@ def add_SearchServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class SearchService(object):
+class SearchService:
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod

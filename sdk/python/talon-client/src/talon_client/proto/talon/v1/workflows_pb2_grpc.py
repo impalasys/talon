@@ -6,7 +6,7 @@ import warnings
 from talon_client.proto.data import data_pb2 as proto_dot_data_dot_data__pb2
 from talon_client.proto.talon.v1 import workflows_pb2 as proto_dot_talon_dot_v1_dot_workflows__pb2
 
-GRPC_GENERATED_VERSION = '1.76.0'
+GRPC_GENERATED_VERSION = '1.85.4'
 GRPC_VERSION = grpc.__version__
 _version_not_supported = False
 
@@ -26,7 +26,7 @@ if _version_not_supported:
     )
 
 
-class WorkflowServiceStub(object):
+class WorkflowServiceStub:
     """Missing associated documentation comment in .proto file."""
 
     def __init__(self, channel):
@@ -67,7 +67,7 @@ class WorkflowServiceStub(object):
                 _registered_method=True)
 
 
-class WorkflowServiceServicer(object):
+class WorkflowServiceServicer:
     """Missing associated documentation comment in .proto file."""
 
     def CreateRun(self, request, context):
@@ -147,7 +147,7 @@ def add_WorkflowServiceServicer_to_server(servicer, server):
 
 
  # This class is part of an EXPERIMENTAL API.
-class WorkflowService(object):
+class WorkflowService:
     """Missing associated documentation comment in .proto file."""
 
     @staticmethod
