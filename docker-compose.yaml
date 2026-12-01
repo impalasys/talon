@@ -120,7 +120,7 @@ services:
         condition: service_started
 
   postgres:
-    image: postgres:15-alpine
+    image: postgres:19-alpine
     environment:
       # pgadmin-servers.json uses this user and password
       POSTGRES_USER: talon
