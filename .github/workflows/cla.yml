@@ -44,7 +44,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Publish CLA status
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const {
