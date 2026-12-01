@@ -47,6 +47,9 @@ OPENAI_API_KEY=your-real-api-key
 
 ### 2. Start the stack
 
+If you already have a PostgreSQL 15 Compose volume, follow
+[the PostgreSQL 19 migration steps](#upgrade-existing-postgresql-15-data) first.
+
 From the repository root:
 
 ```bash
@@ -116,6 +119,55 @@ talon session prompt \
 Open `http://localhost:3000` and connect to `http://localhost:50051`.
 
 Use the API key from the bootstrap step when the auth modal asks for credentials.
+
+## Upgrade existing PostgreSQL 15 data
+
+The Compose stack uses PostgreSQL 19 and mounts its volume at `/var/lib/postgresql`.
+The image stores the cluster in `19/docker` beneath that mount. An existing
+PostgreSQL 15 volume cannot be upgraded by changing the image tag or moving its
+files: the new image refuses to start with the old cluster. Fresh installations
+can use the normal startup steps above.
+
+To migrate the default local `talon` database, first keep the PostgreSQL 15
+container running and stop its writers. Save the dump outside the checkout:
+
+```bash
+docker compose stop gateway worker init-api-key init-manifests
+docker compose exec -T postgres pg_dump -U talon -d talon --format=custom > "$HOME/talon-postgres15.dump"
+docker compose stop
+```
+
+After updating the checkout, add the following to `docker-compose.override.yaml`
+(merge it into any existing override). Compose loads this file automatically.
+It selects a new volume, leaving the original `pgdata` volume available for
+rollback:
+
+```yaml
+services:
+  postgres:
+    volumes:
+      - pgdata19:/var/lib/postgresql
+volumes:
+  pgdata19:
+```
+
+Initialize the new database, restore the dump, and verify it before starting
+Talon again:
+
+```bash
+docker compose up -d --wait postgres
+docker compose exec -T postgres pg_restore -U talon -d talon --no-owner --exit-on-error < "$HOME/talon-postgres15.dump"
+docker compose exec -T postgres psql -U talon -d talon -c '\dt'
+docker compose up -d
+```
+
+These commands cover the default local database and its `talon` owner. Migrate
+any additional databases or custom roles separately. Keep the override, dump,
+and original volume until you have verified your data and application behavior.
+To roll back, stop the stack, restore the PostgreSQL 15 checkout and volume
+configuration, and start the old cluster; writes made to PostgreSQL 19 after
+the migration will not be present there. Do not run `docker compose down -v`
+during this process.
 
 ## SQLite and `talon-node` development
 
