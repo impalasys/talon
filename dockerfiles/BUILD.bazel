@@ -87,6 +87,9 @@ pkg_tar(
 # rules_python collects transitive wheel files; rules_pkg maps them into the image.
 py_package(
     name = "python_runtime_packages",
+    # Wheel runfiles also contain bin/include/data files in rules_python 2.x.
+    # Only the import tree belongs under the image's site-packages prefix.
+    packages = ["site-packages/"],
     deps = ["//tests:third_party"],
 )
 
