@@ -120,7 +120,7 @@ services:
         condition: service_started
 
   postgres:
-    image: postgres:15-alpine
+    image: postgres:19-alpine
     environment:
       # pgadmin-servers.json uses this user and password
       POSTGRES_USER: talon
@@ -129,7 +129,9 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      # PostgreSQL 18+ stores clusters under a major-version directory.
+      # Existing PostgreSQL 15 volumes require the documented dump/restore upgrade.
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U talon"]
       interval: 5s
