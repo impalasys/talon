@@ -12,8 +12,8 @@
     "io.grpc:grpc-protobuf": 245328273,
     "io.grpc:grpc-stub": 579146830,
     "org.apache.tomcat:annotations-api": 1366882333,
-    "org.junit.jupiter:junit-jupiter": -2009586108,
-    "org.junit.platform:junit-platform-console-standalone": -1031571220,
+    "org.junit.jupiter:junit-jupiter": 1465511359,
+    "org.junit.platform:junit-platform-console-standalone": 1016184859,
     "repositories": 514854214
   },
   "__RESOLVED_ARTIFACTS_HASH": {
@@ -40,13 +40,13 @@
     "org.apiguardian:apiguardian-api": -1579303244,
     "org.codehaus.mojo:animal-sniffer-annotations": -1057852823,
     "org.jspecify:jspecify": -857182007,
-    "org.junit.jupiter:junit-jupiter": -624856344,
-    "org.junit.jupiter:junit-jupiter-api": 1995511889,
-    "org.junit.jupiter:junit-jupiter-engine": -292276408,
-    "org.junit.jupiter:junit-jupiter-params": -1442856484,
-    "org.junit.platform:junit-platform-commons": -438319708,
-    "org.junit.platform:junit-platform-console-standalone": -805408675,
-    "org.junit.platform:junit-platform-engine": 1555541421,
+    "org.junit.jupiter:junit-jupiter": -1842257186,
+    "org.junit.jupiter:junit-jupiter-api": -1871535000,
+    "org.junit.jupiter:junit-jupiter-engine": 756196474,
+    "org.junit.jupiter:junit-jupiter-params": 1867961341,
+    "org.junit.platform:junit-platform-commons": 1947382249,
+    "org.junit.platform:junit-platform-console-standalone": 1811462253,
+    "org.junit.platform:junit-platform-engine": -331835449,
     "org.opentest4j:opentest4j": 793813175
   },
   "conflict_resolution": {
@@ -196,45 +196,45 @@
     },
     "org.junit.jupiter:junit-jupiter": {
       "shasums": {
-        "jar": "b960f79217dd01c863031b678f07df4730bbf1eac650c74ad6b0c61faad78379"
+        "jar": "6b0a14075c74221de53047e363860b7d19fce802bebc152df2c35c4089c6c379"
       },
-      "version": "5.13.4"
+      "version": "6.1.3"
     },
     "org.junit.jupiter:junit-jupiter-api": {
       "shasums": {
-        "jar": "d1bb81abfd9e03418306b4e6a3390c8db52c58372e749c2980ac29f0c08278f1"
+        "jar": "555d6cf20fa1710884dd01b86cc5785397ba73e21ada2d4b784f5f1a14dcafc4"
       },
-      "version": "5.13.4"
+      "version": "6.1.3"
     },
     "org.junit.jupiter:junit-jupiter-engine": {
       "shasums": {
-        "jar": "027404a92fe618b72465792a257951495c503a7d5751e2791e0f51c87f67f5bc"
+        "jar": "414559e78bbfa3bdb2eab009ac3ab1e22369ac31117c270a0bd666da115c5c6c"
       },
-      "version": "5.13.4"
+      "version": "6.1.3"
     },
     "org.junit.jupiter:junit-jupiter-params": {
       "shasums": {
-        "jar": "3a8c6365716dbb698c0d49a05456c1e1ad05c406613c550f9dd50037872efc41"
+        "jar": "05c51cedba2c06a9770707391e006cee825876937dea580b94a265ce145d4939"
       },
-      "version": "5.13.4"
+      "version": "6.1.3"
     },
     "org.junit.platform:junit-platform-commons": {
       "shasums": {
-        "jar": "1c25ca641ebaae44ff3ad21ca1b2ef68d0dd84bfeb07c4805ba7840899b77408"
+        "jar": "a4774ae923c109544034aeae7c762cf017fbcdd1342403ba90e0921984b608c3"
       },
-      "version": "1.13.4"
+      "version": "6.1.3"
     },
     "org.junit.platform:junit-platform-console-standalone": {
       "shasums": {
-        "jar": "3fdfc37e29744a9a67dd5365e81467e26fbde0b7aa204e6f8bbe79eeaa7ae892"
+        "jar": "e62b96ac475dbcde8599ea905d088f65d90778f86e259b856a49fa5c4ea256ec"
       },
-      "version": "1.13.4"
+      "version": "6.1.3"
     },
     "org.junit.platform:junit-platform-engine": {
       "shasums": {
-        "jar": "390c5f77b84283a64b644f88251b397e0b0debb80bdcc50f899881aecff43a5a"
+        "jar": "21ad7ad3a35beda16387979317be1833a72a71d812f9a66ee4b9a7bafb56334c"
       },
-      "version": "1.13.4"
+      "version": "6.1.3"
     },
     "org.opentest4j:opentest4j": {
       "shasums": {
@@ -316,23 +316,28 @@
     ],
     "org.junit.jupiter:junit-jupiter-api": [
       "org.apiguardian:apiguardian-api",
+      "org.jspecify:jspecify",
       "org.junit.platform:junit-platform-commons",
       "org.opentest4j:opentest4j"
     ],
     "org.junit.jupiter:junit-jupiter-engine": [
       "org.apiguardian:apiguardian-api",
+      "org.jspecify:jspecify",
       "org.junit.jupiter:junit-jupiter-api",
       "org.junit.platform:junit-platform-engine"
     ],
     "org.junit.jupiter:junit-jupiter-params": [
       "org.apiguardian:apiguardian-api",
+      "org.jspecify:jspecify",
       "org.junit.jupiter:junit-jupiter-api"
     ],
     "org.junit.platform:junit-platform-commons": [
-      "org.apiguardian:apiguardian-api"
+      "org.apiguardian:apiguardian-api",
+      "org.jspecify:jspecify"
     ],
     "org.junit.platform:junit-platform-engine": [
       "org.apiguardian:apiguardian-api",
+      "org.jspecify:jspecify",
       "org.junit.platform:junit-platform-commons",
       "org.opentest4j:opentest4j"
     ]
@@ -517,7 +522,9 @@
       "org.junit.jupiter.api.extension.support",
       "org.junit.jupiter.api.function",
       "org.junit.jupiter.api.io",
-      "org.junit.jupiter.api.parallel"
+      "org.junit.jupiter.api.parallel",
+      "org.junit.jupiter.api.timeout",
+      "org.junit.jupiter.api.util"
     ],
     "org.junit.jupiter:junit-jupiter-engine": [
       "org.junit.jupiter.engine",
@@ -534,28 +541,16 @@
       "org.junit.jupiter.params.aggregator",
       "org.junit.jupiter.params.converter",
       "org.junit.jupiter.params.provider",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.annotations",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.annotations.helpers",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.beans",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.fields",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.input",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.input.concurrent",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.iterators",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.processor",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.processor.core",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.record",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.routine",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.conversions",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.csv",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.fixed",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.tsv",
+      "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader",
+      "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util",
+      "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.writer",
       "org.junit.jupiter.params.support"
     ],
     "org.junit.platform:junit-platform-commons": [
       "org.junit.platform.commons",
       "org.junit.platform.commons.annotation",
       "org.junit.platform.commons.function",
+      "org.junit.platform.commons.io",
       "org.junit.platform.commons.logging",
       "org.junit.platform.commons.support",
       "org.junit.platform.commons.support.conversion",
@@ -597,6 +592,8 @@
       "org.junit.jupiter.api.function",
       "org.junit.jupiter.api.io",
       "org.junit.jupiter.api.parallel",
+      "org.junit.jupiter.api.timeout",
+      "org.junit.jupiter.api.util",
       "org.junit.jupiter.engine",
       "org.junit.jupiter.engine.config",
       "org.junit.jupiter.engine.descriptor",
@@ -609,47 +606,36 @@
       "org.junit.jupiter.params.aggregator",
       "org.junit.jupiter.params.converter",
       "org.junit.jupiter.params.provider",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.annotations",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.annotations.helpers",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.beans",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.fields",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.input",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.input.concurrent",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.iterators",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.processor",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.processor.core",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.record",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.common.routine",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.conversions",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.csv",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.fixed",
-      "org.junit.jupiter.params.shadow.com.univocity.parsers.tsv",
+      "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.reader",
+      "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.util",
+      "org.junit.jupiter.params.shadow.de.siegmar.fastcsv.writer",
       "org.junit.jupiter.params.support",
       "org.junit.matchers",
       "org.junit.platform.commons",
       "org.junit.platform.commons.annotation",
       "org.junit.platform.commons.function",
+      "org.junit.platform.commons.io",
       "org.junit.platform.commons.logging",
       "org.junit.platform.commons.support",
       "org.junit.platform.commons.support.conversion",
       "org.junit.platform.commons.support.scanning",
       "org.junit.platform.commons.util",
       "org.junit.platform.console",
+      "org.junit.platform.console.command",
       "org.junit.platform.console.options",
+      "org.junit.platform.console.output",
       "org.junit.platform.console.shadow.picocli",
-      "org.junit.platform.console.tasks",
       "org.junit.platform.engine",
       "org.junit.platform.engine.discovery",
       "org.junit.platform.engine.reporting",
       "org.junit.platform.engine.support.config",
       "org.junit.platform.engine.support.descriptor",
       "org.junit.platform.engine.support.discovery",
-      "org.junit.platform.engine.support.filter",
       "org.junit.platform.engine.support.hierarchical",
       "org.junit.platform.engine.support.store",
       "org.junit.platform.launcher",
       "org.junit.platform.launcher.core",
+      "org.junit.platform.launcher.jfr",
       "org.junit.platform.launcher.listeners",
       "org.junit.platform.launcher.listeners.discovery",
       "org.junit.platform.launcher.listeners.session",
@@ -664,7 +650,6 @@
       "org.junit.platform.reporting.shadow.org.opentest4j.reporting.events.root",
       "org.junit.platform.reporting.shadow.org.opentest4j.reporting.schema",
       "org.junit.platform.suite.api",
-      "org.junit.platform.suite.commons",
       "org.junit.platform.suite.engine",
       "org.junit.rules",
       "org.junit.runner",
@@ -689,7 +674,6 @@
       "org.junit.platform.engine.support.config",
       "org.junit.platform.engine.support.descriptor",
       "org.junit.platform.engine.support.discovery",
-      "org.junit.platform.engine.support.filter",
       "org.junit.platform.engine.support.hierarchical",
       "org.junit.platform.engine.support.store"
     ],
