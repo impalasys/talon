@@ -159,7 +159,7 @@ class DeleteFileResponse(_message.Message):
     __slots__ = ("success",)
     SUCCESS_FIELD_NUMBER: _ClassVar[int]
     success: bool
-    def __init__(self, success: bool = ...) -> None: ...
+    def __init__(self, success: _Optional[bool] = ...) -> None: ...
 
 class PromoteArtifactRequest(_message.Message):
     __slots__ = ("artifact_uri", "target_path", "media_type", "purpose", "index_policy", "retention")

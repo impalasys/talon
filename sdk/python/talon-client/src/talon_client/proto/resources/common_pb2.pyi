@@ -22,7 +22,7 @@ class OwnerReference(_message.Message):
     uid: str
     controller: bool
     block_owner_deletion: bool
-    def __init__(self, api_version: _Optional[str] = ..., kind: _Optional[str] = ..., namespace: _Optional[str] = ..., name: _Optional[str] = ..., uid: _Optional[str] = ..., controller: bool = ..., block_owner_deletion: bool = ...) -> None: ...
+    def __init__(self, api_version: _Optional[str] = ..., kind: _Optional[str] = ..., namespace: _Optional[str] = ..., name: _Optional[str] = ..., uid: _Optional[str] = ..., controller: _Optional[bool] = ..., block_owner_deletion: _Optional[bool] = ...) -> None: ...
 
 class ResourceMeta(_message.Message):
     __slots__ = ("name", "namespace", "labels", "annotations", "owner_references", "finalizers", "generation", "resource_version", "uid", "deletion_timestamp")

@@ -21,7 +21,7 @@ class CreateNamespaceRequest(_message.Message):
     name: str
     recursive: bool
     labels: _containers.ScalarMap[str, str]
-    def __init__(self, name: _Optional[str] = ..., recursive: bool = ..., labels: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., recursive: _Optional[bool] = ..., labels: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class GetNamespaceRequest(_message.Message):
     __slots__ = ("name",)
@@ -60,7 +60,7 @@ class NamespaceResponse(_message.Message):
     is_deleted: bool
     deleted_at: int
     labels: _containers.ScalarMap[str, str]
-    def __init__(self, name: _Optional[str] = ..., parent: _Optional[str] = ..., is_deleted: bool = ..., deleted_at: _Optional[int] = ..., labels: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., parent: _Optional[str] = ..., is_deleted: _Optional[bool] = ..., deleted_at: _Optional[int] = ..., labels: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class ListNamespacesResponse(_message.Message):
     __slots__ = ("namespaces",)

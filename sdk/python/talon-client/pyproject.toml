@@ -10,8 +10,8 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "AGPL-3.0-only"
 dependencies = [
-  "grpcio>=1.76,<2",
-  "protobuf>=6.33,<7",
+  "grpcio>=1.85.4,<2",
+  "protobuf>=7.35.1,<8",
 ]
 
 [tool.hatch.build]

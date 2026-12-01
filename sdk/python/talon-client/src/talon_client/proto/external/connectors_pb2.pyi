@@ -171,7 +171,7 @@ class ConnectorDeliveryResponse(_message.Message):
     accepted: bool
     disposition: str
     error: str
-    def __init__(self, accepted: bool = ..., disposition: _Optional[str] = ..., error: _Optional[str] = ...) -> None: ...
+    def __init__(self, accepted: _Optional[bool] = ..., disposition: _Optional[str] = ..., error: _Optional[str] = ...) -> None: ...
 
 class ConnectorActivityRequest(_message.Message):
     __slots__ = ("activity_id", "registration_id", "connector_class", "namespace", "connector_name", "match_fields", "external_conversation_id", "external_thread_id", "kind", "phase", "status_text", "labels")
@@ -240,4 +240,4 @@ class ConnectorAckResponse(_message.Message):
     DISPOSITION_FIELD_NUMBER: _ClassVar[int]
     accepted: bool
     disposition: str
-    def __init__(self, accepted: bool = ..., disposition: _Optional[str] = ...) -> None: ...
+    def __init__(self, accepted: _Optional[bool] = ..., disposition: _Optional[str] = ...) -> None: ...

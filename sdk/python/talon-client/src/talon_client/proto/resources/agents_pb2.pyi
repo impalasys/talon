@@ -97,7 +97,7 @@ class AcpRuntime(_message.Message):
     persist_session: bool
     env: _containers.ScalarMap[str, str]
     permission_policy: _containers.ScalarMap[str, str]
-    def __init__(self, harness_ref: _Optional[str] = ..., command: _Optional[str] = ..., args: _Optional[_Iterable[str]] = ..., cwd: _Optional[str] = ..., sandbox_policy_ref: _Optional[str] = ..., persist_session: bool = ..., env: _Optional[_Mapping[str, str]] = ..., permission_policy: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    def __init__(self, harness_ref: _Optional[str] = ..., command: _Optional[str] = ..., args: _Optional[_Iterable[str]] = ..., cwd: _Optional[str] = ..., sandbox_policy_ref: _Optional[str] = ..., persist_session: _Optional[bool] = ..., env: _Optional[_Mapping[str, str]] = ..., permission_policy: _Optional[_Mapping[str, str]] = ...) -> None: ...
 
 class Feature(_message.Message):
     __slots__ = ("name", "type", "required")
@@ -107,7 +107,7 @@ class Feature(_message.Message):
     name: str
     type: str
     required: bool
-    def __init__(self, name: _Optional[str] = ..., type: _Optional[str] = ..., required: bool = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., type: _Optional[str] = ..., required: _Optional[bool] = ...) -> None: ...
 
 class Model(_message.Message):
     __slots__ = ("provider", "name", "temperature", "thinking", "zero_data_retention")
@@ -121,7 +121,7 @@ class Model(_message.Message):
     temperature: float
     thinking: ThinkingConfig
     zero_data_retention: bool
-    def __init__(self, provider: _Optional[str] = ..., name: _Optional[str] = ..., temperature: _Optional[float] = ..., thinking: _Optional[_Union[ThinkingConfig, _Mapping]] = ..., zero_data_retention: bool = ...) -> None: ...
+    def __init__(self, provider: _Optional[str] = ..., name: _Optional[str] = ..., temperature: _Optional[float] = ..., thinking: _Optional[_Union[ThinkingConfig, _Mapping]] = ..., zero_data_retention: _Optional[bool] = ...) -> None: ...
 
 class ThinkingConfig(_message.Message):
     __slots__ = ("enabled", "budget_tokens", "effort")
@@ -131,7 +131,7 @@ class ThinkingConfig(_message.Message):
     enabled: bool
     budget_tokens: int
     effort: str
-    def __init__(self, enabled: bool = ..., budget_tokens: _Optional[int] = ..., effort: _Optional[str] = ...) -> None: ...
+    def __init__(self, enabled: _Optional[bool] = ..., budget_tokens: _Optional[int] = ..., effort: _Optional[str] = ...) -> None: ...
 
 class ModelProfile(_message.Message):
     __slots__ = ("name", "model")
@@ -231,7 +231,7 @@ class AgentCardCapabilities(_message.Message):
     streaming: bool
     push_notifications: bool
     extended_agent_card: bool
-    def __init__(self, streaming: bool = ..., push_notifications: bool = ..., extended_agent_card: bool = ...) -> None: ...
+    def __init__(self, streaming: _Optional[bool] = ..., push_notifications: _Optional[bool] = ..., extended_agent_card: _Optional[bool] = ...) -> None: ...
 
 class AgentCardSkill(_message.Message):
     __slots__ = ("id", "name", "description", "tags", "examples", "input_modes", "output_modes")

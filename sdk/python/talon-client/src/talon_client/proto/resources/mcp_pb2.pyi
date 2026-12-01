@@ -40,7 +40,7 @@ class McpServerSpec(_message.Message):
     disabled: bool
     auth_broker: McpAuthBrokerSpec
     policy: McpServerPolicy
-    def __init__(self, transport: _Optional[str] = ..., target: _Optional[str] = ..., args: _Optional[_Iterable[str]] = ..., headers: _Optional[_Mapping[str, str]] = ..., disabled: bool = ..., auth_broker: _Optional[_Union[McpAuthBrokerSpec, _Mapping]] = ..., policy: _Optional[_Union[McpServerPolicy, _Mapping]] = ...) -> None: ...
+    def __init__(self, transport: _Optional[str] = ..., target: _Optional[str] = ..., args: _Optional[_Iterable[str]] = ..., headers: _Optional[_Mapping[str, str]] = ..., disabled: _Optional[bool] = ..., auth_broker: _Optional[_Union[McpAuthBrokerSpec, _Mapping]] = ..., policy: _Optional[_Union[McpServerPolicy, _Mapping]] = ...) -> None: ...
 
 class McpAuthBrokerSpec(_message.Message):
     __slots__ = ("kind", "url", "cache_ttl_seconds", "audience")
