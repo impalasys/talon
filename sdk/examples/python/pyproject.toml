@@ -7,7 +7,7 @@ name = "impalasys-talon-python-example"
 version = "0.1.0"
 requires-python = ">=3.10"
 dependencies = [
-  "grpcio>=1.76,<2",
+  "grpcio>=1.85.4,<2",
   "impalasys-talon-client",
   "impalasys-talon-server",
 ]
