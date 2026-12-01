@@ -19,7 +19,7 @@ aws-sdk-sqs = { version = "1.102" }
 base64 = { version = "0.21" }
 futures = { version = "0.3" }
 opentelemetry = { version = "0.32" }
-opentelemetry-otlp = { version = "0.32", default-features = false, features = ["grpc-tonic", "trace"] }
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["grpc-tonic", "trace"] }
 opentelemetry_sdk = { version = "0.32" }
 pprof = { version = "0.15", features = ["flamegraph"] }
 rocksdb = { version = "0.24", default-features = false, features = ["bindgen-runtime", "lz4"] }
