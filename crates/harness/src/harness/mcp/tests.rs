@@ -59,6 +59,31 @@ mod tests {
             .and_then(|value| value.to_str().ok())
     }
 
+    #[tokio::test]
+    async fn test_mcp_sse_stream_preserves_event_fields() {
+        let bytes = axum::body::Bytes::from_static(
+            b"event: old\nevent: message\nid: event-1\nretry: 1200\ndata: first\ndata: second\n\n",
+        );
+        let input = futures::stream::iter([Ok::<_, std::io::Error>(bytes)]);
+        let mut stream = super::super::mcp_sse_stream(input);
+        let event = stream.next().await.unwrap().unwrap();
+        assert_eq!(event.event.as_deref(), Some("message"));
+        assert_eq!(event.id.as_deref(), Some("event-1"));
+        assert_eq!(event.retry, Some(1200));
+        assert_eq!(event.data.as_deref(), Some("first\nsecond"));
+        assert!(stream.next().await.is_none());
+    }
+
+    #[tokio::test]
+    async fn test_mcp_sse_stream_surfaces_decoder_error_and_terminates() {
+        let bytes = axum::body::Bytes::from_static(b"data: \xff\n\ndata: later\n\n");
+        let input = futures::stream::iter([Ok::<_, std::io::Error>(bytes)]);
+        let mut stream = super::super::mcp_sse_stream(input);
+        let error = stream.next().await.unwrap().unwrap_err();
+        assert!(error.to_string().to_lowercase().contains("utf"));
+        assert!(stream.next().await.is_none());
+    }
+
     fn http_config_with_headers(headers: HashMap<String, String>) -> McpConnectionConfig {
         McpConnectionConfig {
             server_name: "github".to_string(),
