@@ -163,6 +163,8 @@ js_test(
     entry_point = "bazel-e2e.mjs",
     # Separate from the Python suites' mocks and the backend worker on 8081.
     env = {
+        "API_PORT": "19051",
+        "GRPC_PORT": "19051",
         "MOCK_LLM_PORT": "18003",
         "WORKER_PORT": "18083",
     },

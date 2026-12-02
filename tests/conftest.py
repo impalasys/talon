@@ -70,7 +70,8 @@ def mock_llm_server(llm_server: LlmServer) -> LlmServer:
 
 @pytest.fixture(scope="session")
 def postgres_pubsub_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
-    stack = start_postgres_pubsub_stack(grpc_port=50061, worker_port=8081)
+    # Fixed listeners stay below the ephemeral range used by concurrent stacks.
+    stack = start_postgres_pubsub_stack(grpc_port=19061, worker_port=8081)
     os.environ[api_key_env_name(stack.grpc_port)] = stack.api_key
     os.environ[api_key_auth_file_env_name(stack.grpc_port)] = stack.auth_file
     try:
@@ -83,7 +84,7 @@ def postgres_pubsub_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
 
 @pytest.fixture(scope="session")
 def sqlite_local_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
-    stack = start_sqlite_local_stack(grpc_port=50054, worker_port=18082)
+    stack = start_sqlite_local_stack(grpc_port=19054, worker_port=18082)
     os.environ[api_key_env_name(stack.grpc_port)] = stack.api_key
     os.environ[api_key_auth_file_env_name(stack.grpc_port)] = stack.auth_file
     try:
@@ -96,7 +97,7 @@ def sqlite_local_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
 
 @pytest.fixture(scope="session")
 def rocksdb_local_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
-    stack = start_rocksdb_local_stack(grpc_port=50055)
+    stack = start_rocksdb_local_stack(grpc_port=19055)
     os.environ[api_key_env_name(stack.grpc_port)] = stack.api_key
     os.environ[api_key_auth_file_env_name(stack.grpc_port)] = stack.auth_file
     try:

@@ -73,14 +73,16 @@ two workers listening on 8081. Bazel now assigns separate mock listeners:
 
 | Suite | Mock LLM port | Other host listeners |
 | --- | ---: | --- |
-| Backend E2E | 18000 | Gateways 50054/50055/50061; workers 8081/18082 |
+| Backend E2E | 18000 | Gateways 19054/19055/19061; workers 8081/18082 |
 | Harness helper tests | 18001 | Ephemeral listeners in isolation regression tests |
 | Durability stress | 18002 | Ephemeral gateway and worker ports |
-| UI E2E | 18003 | Gateway 50051, worker 18083, frontend 3000, readiness 8090 |
+| UI E2E | 18003 | Gateway 19051, worker 18083, frontend 3000, readiness 8090 |
 
 The mock binds its socket before startup, and Bazel suites fail if their port is
 occupied instead of attaching to another suite's block/reset state. Manual
-pytest runs may still reuse a deliberately started mock. UI authentication files,
+pytest runs may still reuse a deliberately started mock. Fixed listener ports are
+below the default Linux/macOS ephemeral ranges used by the dynamic stacks.
+UI authentication files,
 browser outputs, and pytest caches use each test's temporary/output directories;
 databases, broker sockets, and stack configs use unique per-stack temporary
 directories. Testcontainers allocates its own
