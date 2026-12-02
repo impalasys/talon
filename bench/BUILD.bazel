@@ -17,6 +17,7 @@ py_binary(
 
 # Advisory throughput thresholds; missing results are a CI failure. The workload
 # remains confined to one vCPU even on the larger BuildBuddy host.
+# Keep exclusive: Bazel waits for all other builds/tests before measuring it.
 sh_test(
     name = "ci_benchmark",
     size = "enormous",
