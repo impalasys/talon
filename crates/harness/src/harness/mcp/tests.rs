@@ -30,6 +30,7 @@ mod tests {
     use axum::{
         extract::State,
         http::{HeaderMap, StatusCode},
+        response::IntoResponse,
         routing::{delete, get, post},
         Json, Router,
     };
@@ -121,6 +122,73 @@ mod tests {
 
             source_server.abort();
             target_server.abort();
+        }
+    }
+
+    #[tokio::test]
+    async fn test_mcp_http_connection_follows_same_origin_canonical_redirects() {
+        for status in [
+            StatusCode::TEMPORARY_REDIRECT,
+            StatusCode::PERMANENT_REDIRECT,
+        ] {
+            let initializations = Arc::new(AtomicUsize::new(0));
+            let counter = initializations.clone();
+            let app = Router::new()
+                .route(
+                    "/mcp",
+                    post(
+                        move || async move { (status, [(axum::http::header::LOCATION, "/mcp/")]) },
+                    ),
+                )
+                .route(
+                    "/mcp/",
+                    post(
+                        move |headers: HeaderMap, Json(message): Json<serde_json::Value>| {
+                            let counter = counter.clone();
+                            async move {
+                                assert_eq!(headers.get("x-api-key").unwrap(), "mcp-secret");
+                                assert_eq!(
+                                    headers.get("authorization").unwrap(),
+                                    "Bearer mcp-token"
+                                );
+                                if message["method"] == "initialize" {
+                                    counter.fetch_add(1, Ordering::SeqCst);
+                                    Json(json!({
+                                        "jsonrpc": "2.0",
+                                        "id": message["id"],
+                                        "result": {
+                                            "protocolVersion": message["params"]["protocolVersion"],
+                                            "serverInfo": {"name": "redirect-test", "version": "1"},
+                                            "capabilities": {},
+                                        },
+                                    }))
+                                    .into_response()
+                                } else {
+                                    StatusCode::ACCEPTED.into_response()
+                                }
+                            }
+                        },
+                    ),
+                );
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let addr = listener.local_addr().unwrap();
+            let server = tokio::spawn(async move {
+                axum::serve(listener, app).await.unwrap();
+            });
+
+            let mut headers = reqwest::header::HeaderMap::new();
+            headers.insert("x-api-key", "mcp-secret".parse().unwrap());
+            headers.insert("authorization", "Bearer mcp-token".parse().unwrap());
+            let client = tokio::time::timeout(
+                Duration::from_secs(5),
+                McpClient::connect_http(&format!("http://{addr}/mcp"), headers),
+            )
+            .await
+            .expect("same-origin initialization must complete promptly")
+            .expect("same-origin canonical redirects must remain supported");
+            assert_eq!(initializations.load(Ordering::SeqCst), 1);
+            drop(client);
+            server.abort();
         }
     }
 

@@ -118,7 +118,19 @@ impl McpClient {
                     .default_headers(default_headers)
                     // MCP headers can contain credentials that reqwest does not
                     // strip on cross-origin redirects (for example X-API-Key).
-                    .redirect(reqwest::redirect::Policy::none())
+                    .redirect(reqwest::redirect::Policy::custom(|attempt| {
+                        let same_origin = attempt
+                            .previous()
+                            .first()
+                            .is_some_and(|initial| attempt.url().origin() == initial.origin());
+                        if !same_origin {
+                            attempt.stop()
+                        } else if attempt.previous().len() >= 10 {
+                            attempt.error("too many MCP redirects")
+                        } else {
+                            attempt.follow()
+                        }
+                    }))
                     .tcp_keepalive(MCP_HTTP_TCP_KEEPALIVE)
                     .build()?,
                 None,
