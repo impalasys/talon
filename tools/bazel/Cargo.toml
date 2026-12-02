@@ -13,9 +13,9 @@ path = "features.rs"
 anyhow = { version = "1.0" }
 async-trait = { version = "0.1" }
 aws-config = { version = "1.8" }
-aws-sdk-dynamodb = { version = "1.103" }
-aws-sdk-scheduler = { version = "=1.102.0" }
-aws-sdk-sqs = { version = "1.102" }
+aws-sdk-dynamodb = { version = "1.103", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-scheduler = { version = "=1.102.0", default-features = false, features = ["default-https-client", "rt-tokio"] }
+aws-sdk-sqs = { version = "1.102", default-features = false, features = ["default-https-client", "rt-tokio"] }
 base64 = { version = "0.21" }
 futures = { version = "0.3" }
 opentelemetry = { version = "0.33" }

@@ -9,7 +9,7 @@ publish = false
 anyhow =  "1.0"
 async-trait =  "0.1"
 aws-config =  "1.8"
-aws-sdk-dynamodb =  { version = "1.103" }
+aws-sdk-dynamodb = { version = "1.103", default-features = false, features = ["default-https-client", "rt-tokio"] }
 urlencoding =  "2.1"
 contracts = { path = "../../contracts" }
 storage-common = { path = "../common" }

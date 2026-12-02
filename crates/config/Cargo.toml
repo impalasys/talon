@@ -9,11 +9,11 @@ publish = false
 anyhow =  "1.0"
 async-trait =  "0.1"
 aws-config =  "1.8"
-aws-sdk-secretsmanager =  "1.103"
+aws-sdk-secretsmanager = { version = "1.103", default-features = false, features = ["default-https-client", "rt-tokio"] }
 azure_core = { version = "0.33", default-features = false, features = ["reqwest", "reqwest_deflate", "reqwest_gzip", "tokio"] }
 azure_identity =  { version = "0.33", default-features = false }
 azure_security_keyvault_secrets =  { version = "0.12", default-features = false }
-google-cloud-secretmanager-v1 =  "1.7"
+google-cloud-secretmanager-v1 =  "1.14"
 prost =  "0.13"
 # Preserve the Azure SDK's original reqwest transport and Rustls TLS backend.
 reqwest_azure = { package = "reqwest", version = "0.13.2", default-features = false, features = ["default-tls"] }

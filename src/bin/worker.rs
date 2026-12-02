@@ -495,30 +495,41 @@ impl PullSubscriptionBackend for GcpPullSubscriptionBackend {
         event_type: String,
         cancellation_token: CancellationToken,
     ) -> Result<()> {
+        use futures::StreamExt;
+
         let subscription = self.client.subscription(&self.subscription_name);
+        // Keep ordered subscriptions serial; the previous receive API assigned
+        // each ordering key to one worker. Unordered subscriptions keep its
+        // default of ten concurrent message handlers.
+        let concurrency = if subscription.config(None).await?.1.enable_message_ordering {
+            1
+        } else {
+            10
+        };
+        let mut messages = subscription.subscribe(None).await?;
         let receive_loop_cancellation = cancellation_token.clone();
-        subscription
-            .receive(
-                move |message, receive_cancellation_token| {
-                    let h = handler.clone();
-                    let event_type = event_type.clone();
-                    let cancellation_token = receive_loop_cancellation.clone();
-                    async move {
-                        handle_pull_message(
-                            &event_type,
-                            &cancellation_token,
-                            &receive_cancellation_token,
-                            || h.dispatch(Some(&event_type), &message.message.data),
-                            || message.ack(),
-                            || message.nack(),
-                        )
-                        .await;
-                    }
-                },
-                cancellation_token.clone(),
-                None,
-            )
-            .await?;
+        messages
+            .by_ref()
+            .take_until(cancellation_token.cancelled())
+            .for_each_concurrent(concurrency, move |message| {
+                let h = handler.clone();
+                let event_type = event_type.clone();
+                let cancellation_token = receive_loop_cancellation.clone();
+                async move {
+                    handle_pull_message(
+                        &event_type,
+                        &cancellation_token,
+                        &cancellation_token,
+                        || h.dispatch(Some(&event_type), &message.message.data),
+                        || message.ack(),
+                        || message.nack(),
+                    )
+                    .await;
+                }
+            })
+            .await;
+        // Finish in-flight handlers before returning queued messages for retry.
+        messages.dispose().await;
         Ok(())
     }
 }

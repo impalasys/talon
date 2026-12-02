@@ -51,12 +51,12 @@ rocksdb = ["bootstrap/rocksdb", "dep:storage-rocksdb"]
 [dependencies]
 anyhow = "1.0"
 async-trait = "0.1"
-aws-sdk-sqs = { version = "1.102", optional = true }
+aws-sdk-sqs = { version = "1.102", optional = true, default-features = false, features = ["default-https-client", "rt-tokio"] }
 axum = { version = "0.7", features = ["ws"] }
 base64 = "0.21"
 chrono = { version = "0.4", features = ["serde"] }
 futures = "0.3"
-google-cloud-pubsub = { version = "0.25.0", default-features = false, features = ["auth", "rustls-tls"] }
+google-cloud-pubsub = { package = "gcloud-pubsub", version = "1.8", default-features = false, features = ["auth", "rustls-tls", "jwt-aws-lc-rs"] }
 hyper = { version = "1", features = ["server", "http1", "http2"] }
 hyper-util = { version = "0.1", features = ["tokio", "server-auto", "server-graceful", "service"] }
 monty-pool = "0.0.21"
