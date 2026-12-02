@@ -13,6 +13,28 @@ import fetch_ci_artifacts as collector
 
 
 class RunnerTest(unittest.TestCase):
+    def test_only_main_push_builds_upload_to_shared_action_cache(self):
+        for event, branch, upload in [
+                ('push', 'main', True),
+                ('pull_request', 'main', False),
+                ('pull_request', 'feature', False),
+                ('push', 'feature', False),
+                ('workflow_dispatch', 'main', False),
+                ('', 'main', False),
+                ('', '', False)]:
+            with self.subTest(event=event, branch=branch), tempfile.TemporaryDirectory() as temporary, \
+                    patch.dict(os.environ, {'BUILDBUDDY_TRIGGER_EVENT': event, 'GIT_BRANCH': branch}, clear=True), \
+                    patch.object(runner.subprocess, 'Popen') as spawn:
+                spawn.return_value.stdout = io.StringIO()
+                spawn.return_value.wait.return_value = 0
+                runner.bazel('build', 'build', ['//example:target'], Path(temporary), {'samples': []})
+                command = spawn.call_args.args[0]
+                self.assertEqual([option for option in command
+                                  if option.startswith('--remote_upload_local_results=')],
+                                 ['--remote_upload_local_results=' + str(upload).lower()])
+                self.assertIn('--remote_upload_local_results=false', runner.OPTIONS)
+                self.assertIn('--remote_upload_local_results=false', runner.pilot.OPTIONS)
+
     def test_image_handoff_is_lossless_and_compatible_with_plain_tar_collector(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
