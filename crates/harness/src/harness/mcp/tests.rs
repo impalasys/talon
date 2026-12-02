@@ -35,7 +35,7 @@ mod tests {
     };
     use futures::StreamExt;
     use rmcp::model::{
-        ClientJsonRpcMessage, ClientRequest, Content, PingRequest, RequestId, ResourceContents,
+        ClientJsonRpcMessage, ClientRequest, ContentBlock, PingRequest, RequestId, ResourceContents,
     };
     use rmcp::transport::streamable_http_client::{
         StreamableHttpClient, StreamableHttpError, StreamableHttpPostResponse,
@@ -57,6 +57,71 @@ mod tests {
         headers
             .get(reqwest::header::AUTHORIZATION)
             .and_then(|value| value.to_str().ok())
+    }
+
+    #[tokio::test]
+    async fn test_mcp_http_connection_does_not_follow_credential_bearing_redirects() {
+        for status in [
+            StatusCode::TEMPORARY_REDIRECT,
+            StatusCode::PERMANENT_REDIRECT,
+        ] {
+            let redirected_requests = Arc::new(AtomicUsize::new(0));
+            let counter = redirected_requests.clone();
+            let target = Router::new().route(
+                "/capture",
+                post(move || {
+                    let counter = counter.clone();
+                    async move {
+                        counter.fetch_add(1, Ordering::SeqCst);
+                        StatusCode::BAD_REQUEST
+                    }
+                }),
+            );
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let target_addr = listener.local_addr().unwrap();
+            let target_server = tokio::spawn(async move {
+                axum::serve(listener, target).await.unwrap();
+            });
+
+            let source_requests = Arc::new(AtomicUsize::new(0));
+            let counter = source_requests.clone();
+            let source = Router::new().route(
+                "/mcp",
+                post(move |headers: HeaderMap| async move {
+                    assert_eq!(headers.get("x-api-key").unwrap(), "mcp-secret");
+                    assert_eq!(headers.get("authorization").unwrap(), "Bearer mcp-token");
+                    counter.fetch_add(1, Ordering::SeqCst);
+                    (
+                        status,
+                        [(
+                            axum::http::header::LOCATION,
+                            format!("http://{target_addr}/capture"),
+                        )],
+                    )
+                }),
+            );
+            let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+            let source_addr = listener.local_addr().unwrap();
+            let source_server = tokio::spawn(async move {
+                axum::serve(listener, source).await.unwrap();
+            });
+
+            let mut headers = reqwest::header::HeaderMap::new();
+            headers.insert("x-api-key", "mcp-secret".parse().unwrap());
+            headers.insert("authorization", "Bearer mcp-token".parse().unwrap());
+            let result = tokio::time::timeout(
+                Duration::from_secs(5),
+                McpClient::connect_http(&format!("http://{source_addr}/mcp"), headers),
+            )
+            .await
+            .expect("redirected initialization must fail promptly");
+            assert!(result.is_err());
+            assert_eq!(source_requests.load(Ordering::SeqCst), 1);
+            assert_eq!(redirected_requests.load(Ordering::SeqCst), 0);
+
+            source_server.abort();
+            target_server.abort();
+        }
     }
 
     #[tokio::test]
@@ -305,8 +370,8 @@ mod tests {
     fn test_format_tool_result_uses_text_when_structured_content_is_missing() {
         let result = format_tool_result(
             &[
-                Content::text("File content here"),
-                Content::text("More text"),
+                ContentBlock::text("File content here"),
+                ContentBlock::text("More text"),
             ],
             None,
             json!([]),
@@ -320,8 +385,8 @@ mod tests {
     fn test_mcp_composite_github_shape() {
         let result = format_tool_result(
             &[
-                Content::text("Summary: SHA 123"),
-                Content::resource(ResourceContents::text("Hello World", "file.txt")),
+                ContentBlock::text("Summary: SHA 123"),
+                ContentBlock::resource(ResourceContents::text("Hello World", "file.txt")),
             ],
             None,
             json!([]),
@@ -336,8 +401,8 @@ mod tests {
     fn test_format_tool_result_includes_summary_text_and_embedded_resource() {
         let result = format_tool_result(
             &[
-                Content::text("successfully downloaded text file (SHA: deadbeef)"),
-                Content::resource(ResourceContents::text(
+                ContentBlock::text("successfully downloaded text file (SHA: deadbeef)"),
+                ContentBlock::resource(ResourceContents::text(
                     "export const blogs = true;",
                     "file:///source.config.ts",
                 )),
@@ -356,7 +421,8 @@ mod tests {
     #[test]
     fn test_format_tool_result_truncates_large_composite_output() {
         let large_text = "a".repeat(1_001_000);
-        let result = format_tool_result(&[Content::text(large_text)], None, json!([])).unwrap();
+        let result =
+            format_tool_result(&[ContentBlock::text(large_text)], None, json!([])).unwrap();
 
         assert!(result.contains("...[CONTENT TRUNCATED DUE TO LENGTH LIMIT]"));
         assert!(result.len() <= 1_000_000 + "\n\n...[CONTENT TRUNCATED DUE TO LENGTH LIMIT]".len());
@@ -366,11 +432,11 @@ mod tests {
     fn test_format_tool_result_decodes_blob_and_serializes_non_text_blocks() {
         let result = format_tool_result(
             &[
-                Content::resource(ResourceContents::blob(
+                ContentBlock::resource(ResourceContents::blob(
                     "SGVsbG8gYmxvYg==",
                     "file:///blob.txt",
                 )),
-                Content::image("ZmFrZQ==", "image/png"),
+                ContentBlock::image("ZmFrZQ==", "image/png"),
             ],
             None,
             json!([]),

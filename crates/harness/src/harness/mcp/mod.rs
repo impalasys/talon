@@ -12,7 +12,7 @@ use base64::{engine::general_purpose, Engine as _};
 use futures::{stream::BoxStream, StreamExt};
 use reqwest::header::ACCEPT;
 use rmcp::{
-    model::{CallToolRequestParams, Content, ResourceContents},
+    model::{CallToolRequestParams, ContentBlock, ResourceContents},
     model::{ClientJsonRpcMessage, ServerJsonRpcMessage},
     service::{RoleClient, RunningService, ServiceExt},
     transport::{
@@ -66,8 +66,7 @@ const MCP_POST_ACCEPT_HEADER: &str = "text/event-stream, application/json";
 const MCP_HEADER_LAST_EVENT_ID: &str = "Last-Event-ID";
 const MCP_HEADER_SESSION_ID: &str = "Mcp-Session-Id";
 const MCP_TOOL_RESULT_MAX_CHARS: usize = 1_000_000;
-// reqwest 0.11 disables TCP keepalive by default. Keep long-running HTTP MCP
-// calls from appearing idle to the local network stack.
+// Keep long-running HTTP MCP calls from appearing idle to the local network stack.
 const MCP_HTTP_TCP_KEEPALIVE: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone)]
@@ -117,6 +116,9 @@ impl McpClient {
             AuthenticatedReqwestClient::new(
                 reqwest::Client::builder()
                     .default_headers(default_headers)
+                    // MCP headers can contain credentials that reqwest does not
+                    // strip on cross-origin redirects (for example X-API-Key).
+                    .redirect(reqwest::redirect::Policy::none())
                     .tcp_keepalive(MCP_HTTP_TCP_KEEPALIVE)
                     .build()?,
                 None,
@@ -189,20 +191,20 @@ impl McpClient {
 }
 
 pub fn format_tool_result(
-    content_blocks: &[Content],
+    content_blocks: &[ContentBlock],
     structured_content: Option<Value>,
     fallback_content: Value,
 ) -> Result<String> {
     let mut composite_output = String::new();
 
     for block in content_blocks {
-        if let Some(text) = block.raw.as_text() {
+        if let Some(text) = block.as_text() {
             composite_output.push_str(&text.text);
             composite_output.push_str("\n\n");
             continue;
         }
 
-        if let Some(resource) = block.raw.as_resource() {
+        if let Some(resource) = block.as_resource() {
             let (uri, body) = match &resource.resource {
                 ResourceContents::TextResourceContents { uri, text, .. } => {
                     (uri.as_str(), text.clone())
@@ -214,6 +216,11 @@ pub fn format_tool_result(
                         .and_then(|bytes| String::from_utf8(bytes).ok())
                         .unwrap_or_else(|| blob.clone());
                     (uri.as_str(), decoded)
+                }
+                _ => {
+                    composite_output.push_str(&serde_json::to_string_pretty(block)?);
+                    composite_output.push_str("\n\n");
+                    continue;
                 }
             };
             composite_output.push_str(&format!(

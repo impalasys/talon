@@ -188,7 +188,7 @@ rust_binary(
         "base64",
         "chrono",
         "futures",
-        "google-cloud-pubsub",
+        "google_cloud_pubsub",
         "hyper",
         "hyper-util",
         "prost",
