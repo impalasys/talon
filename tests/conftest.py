@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from talon_client import TalonClient  # noqa: E402
 from talon_client.auth import ApiKeyTokenSource  # noqa: E402
+from e2e.mock_server import running_mock_llm  # noqa: E402
 
 from e2e.stack import (  # noqa: E402
     E2E_JWT_ISSUER,
@@ -57,43 +58,9 @@ def api_key_auth_file_env_name(grpc_port: int) -> str:
 
 @pytest.fixture(scope="session", autouse=True)
 def llm_server() -> Iterator[LlmServer]:
-    print("\nStarting mock LLM server...")
-    import socket
-    server = LlmServer(base_url=f"http://127.0.0.1:{MOCK_LLM_PORT}")
-
-    try:
-        with socket.create_connection(("127.0.0.1", MOCK_LLM_PORT), timeout=1):
-            print(f"\nReusing existing mock LLM server on 127.0.0.1:{MOCK_LLM_PORT}")
-            yield server
-            return
-    except OSError:
-        pass
-
-    import threading
-    import uvicorn
-    from mock_llm import app
-
-    server_thread = threading.Thread(
-        target=uvicorn.run,
-        args=(app,),
-        kwargs={"host": "0.0.0.0", "port": MOCK_LLM_PORT, "log_level": "info"},
-        daemon=True,
-    )
-    server_thread.start()
-
-    for _ in range(10):
-        try:
-            with socket.create_connection(("127.0.0.1", MOCK_LLM_PORT), timeout=1):
-                break
-        except OSError:
-            time.sleep(0.5)
-    else:
-        raise RuntimeError(
-            f"Mock LLM server failed to start on 127.0.0.1:{MOCK_LLM_PORT}"
-        )
-
-    yield server
-    print("\nShutting down mock LLM server...")
+    # Bazel suites must never silently attach to another suite's mutable mock.
+    with running_mock_llm(MOCK_LLM_PORT, reuse=not bool(os.environ.get("TEST_TMPDIR"))) as address:
+        yield LlmServer(base_url=address)
 
 
 @pytest.fixture(scope="session")
@@ -103,7 +70,8 @@ def mock_llm_server(llm_server: LlmServer) -> LlmServer:
 
 @pytest.fixture(scope="session")
 def postgres_pubsub_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
-    stack = start_postgres_pubsub_stack(grpc_port=50061, worker_port=8081)
+    # Fixed listeners stay below the ephemeral range used by concurrent stacks.
+    stack = start_postgres_pubsub_stack(grpc_port=19061, worker_port=8081)
     os.environ[api_key_env_name(stack.grpc_port)] = stack.api_key
     os.environ[api_key_auth_file_env_name(stack.grpc_port)] = stack.auth_file
     try:
@@ -116,7 +84,7 @@ def postgres_pubsub_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
 
 @pytest.fixture(scope="session")
 def sqlite_local_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
-    stack = start_sqlite_local_stack(grpc_port=50054, worker_port=18082)
+    stack = start_sqlite_local_stack(grpc_port=19054, worker_port=18082)
     os.environ[api_key_env_name(stack.grpc_port)] = stack.api_key
     os.environ[api_key_auth_file_env_name(stack.grpc_port)] = stack.auth_file
     try:
@@ -129,7 +97,7 @@ def sqlite_local_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
 
 @pytest.fixture(scope="session")
 def rocksdb_local_stack(llm_server: LlmServer) -> Iterator[E2EStack]:
-    stack = start_rocksdb_local_stack(grpc_port=50055)
+    stack = start_rocksdb_local_stack(grpc_port=19055)
     os.environ[api_key_env_name(stack.grpc_port)] = stack.api_key
     os.environ[api_key_auth_file_env_name(stack.grpc_port)] = stack.auth_file
     try:

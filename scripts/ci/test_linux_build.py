@@ -129,6 +129,8 @@ if args[0] == 'test' and os.environ.get('CI_FAIL_TEST'):
             calls = [json.loads(line) for line in log.read_text().splitlines()]
             self.assertTrue(any(c['args'][0] == 'build' and target in c['targets'] for c in calls))
             self.assertTrue(any(c['args'][0] == 'test' and target in c['targets'] for c in calls))
+            self.assertTrue(all('--local_test_jobs=0' in c['args']
+                                for c in calls if c['args'][0] == 'test'))
             manifest = json.loads((root / 'out/ci-manifest.json').read_text())
             self.assertTrue(manifest['success'])
             self.assertEqual(manifest['tests'], [target])

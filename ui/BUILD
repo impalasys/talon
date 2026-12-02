@@ -161,6 +161,13 @@ js_test(
         "//tests:e2e_stack",
     ],
     entry_point = "bazel-e2e.mjs",
+    # Separate from the Python suites' mocks and the backend worker on 8081.
+    env = {
+        "API_PORT": "19051",
+        "GRPC_PORT": "19051",
+        "MOCK_LLM_PORT": "18003",
+        "WORKER_PORT": "18083",
+    },
     env_inherit = [
         "PLAYWRIGHT_BROWSERS_PATH",
         "HOME",
@@ -168,10 +175,11 @@ js_test(
     ],
     no_copy_to_bin = ["//tests:e2e_stack"],
     tags = [
-        "exclusive",
         "no-cache",
         "no-remote-exec",
         "requires-docker",
+        "resources:cpu:4",
+        "resources:memory:4096",
     ],
     target_compatible_with = ["@platforms//os:linux"],
 )

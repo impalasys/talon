@@ -313,7 +313,7 @@ sh_test(
     srcs = ["runtime_smoke_test.sh"],
     args = ["$(rootpath :runtime_image)"],
     data = [":runtime_image"],
-    tags = ["exclusive", "no-cache", "no-remote-exec", "requires-docker"],
+    tags = ["no-cache", "no-remote-exec", "requires-docker", "resources:memory:512"],
     target_compatible_with = LINUX,
 )
 

@@ -18,6 +18,7 @@ from e2e.stack import (
     start_rocksdb_local_stack,
     write_auth_handoff,
 )
+from e2e.mock_server import running_mock_llm
 
 
 READY_PORT = int(os.environ.get("READY_PORT", os.environ.get("E2E_READY_PORT", "8090")))
@@ -31,19 +32,7 @@ E2E_AUTH_FILE = Path(
 )
 
 
-def main():
-    print("Starting mock LLM server...")
-    import uvicorn
-    from mock_llm import app
-
-    server_thread = threading.Thread(
-        target=uvicorn.run,
-        args=(app,),
-        kwargs={"host": "0.0.0.0", "port": MOCK_LLM_PORT, "log_level": "info"},
-        daemon=True,
-    )
-    server_thread.start()
-
+def run_stack():
     if E2E_STACK == "aws":
         stack = start_aws_local_stack(
             grpc_port=GATEWAY_GRPC_PORT,
@@ -57,7 +46,7 @@ def main():
     elif E2E_STACK in ("gcp", "default", ""):
         stack = start_postgres_pubsub_stack(
             grpc_port=GATEWAY_GRPC_PORT,
-            worker_port=8081,
+            worker_port=int(os.environ.get("WORKER_PORT", "8081")),
             api_key_name="playwright-root",
         )
     else:
@@ -112,6 +101,11 @@ def main():
                 ready_server.server_close()
             E2E_AUTH_FILE.unlink(missing_ok=True)
             stack.stop()
+
+
+def main():
+    with running_mock_llm(MOCK_LLM_PORT):
+        run_stack()
 
 
 if __name__ == "__main__":

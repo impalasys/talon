@@ -214,6 +214,7 @@ def run(output, full=False, dry_run=False):
             patterns = output / 'tests.txt'
             patterns.write_text('\n'.join(result['tests']) + '\n')
             bazel('test', 'test', ['--target_pattern_file=' + str(patterns), '--nocache_test_results',
+                  '--local_test_jobs=0',
                   '--test_output=errors', '--test_env=CI=true', '--test_env=TALON_DOCKER_SANDBOX_TEST=1',
                   '--test_env=DOCKER_HOST=unix:///var/run/docker.sock', '--test_env=TESTCONTAINERS_RYUK_DISABLED=true',
                   '--test_env=ASTRO_TELEMETRY_DISABLED=1'], output, result)

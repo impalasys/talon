@@ -54,6 +54,46 @@ Target selection and the requirement for fresh, uncached test results are
 unchanged. After a main build warms the cache, use BuildBuddy's action-cache hit
 counts and build-phase timings to measure reuse by subsequent runners.
 
+## Parallel tests and fixture ownership
+
+Backend E2E, UI E2E, durability stress, and runtime smoke tests can run alongside
+the ordinary tests. Their Bazel resource tags reserve CPU/memory in the existing
+16-CPU / 20-GiB scheduling budget; they are scheduling estimates, not container
+limits. CI sets `--local_test_jobs=0` to schedule tests by these resource budgets.
+Backend/UI reserve four CPUs and 4 GiB each, stress reserves two CPUs and
+2 GiB, and runtime smoke reserves 512 MiB.
+
+The benchmark retains its [`exclusive` tag](https://bazel.build/reference/be/common-definitions#common.tags):
+Bazel completes all other build/test actions before running it alone. It stays
+on the same runner in this change. Fresh-test validation, target selection, and
+the exact-revision artifact handoff are unchanged.
+
+The fixture conflict audit found shared mutable mock-LLM state on port 8000 and
+two workers listening on 8081. Bazel now assigns separate mock listeners:
+
+| Suite | Mock LLM port | Other host listeners |
+| --- | ---: | --- |
+| Backend E2E | 18000 | Gateways 19054/19055/19061; workers 8081/18082 |
+| Harness helper tests | 18001 | Ephemeral listeners in isolation regression tests |
+| Durability stress | 18002 | Ephemeral gateway and worker ports |
+| UI E2E | 18003 | Gateway 19051, worker 18083, frontend 3000, readiness 8090 |
+
+The mock binds its socket before startup, and Bazel suites fail if their port is
+occupied instead of attaching to another suite's block/reset state. Manual
+pytest runs may still reuse a deliberately started mock. Fixed listener ports are
+below the default Linux/macOS ephemeral ranges used by the dynamic stacks.
+UI authentication files,
+browser outputs, and pytest caches use each test's temporary/output directories;
+databases, broker sockets, and stack configs use unique per-stack temporary
+directories. Testcontainers allocates its own
+container names and mapped Postgres, Pub/Sub, and LocalStack ports; AWS resource
+names also have unique suffixes. Runtime smoke uses an unnamed `--rm` container
+and only loads/runs the same immutable runtime image used by this revision.
+
+When adding a concurrently runnable suite or sharding one of these targets,
+allocate its own listeners and mock process. Do not reuse another suite's mock
+or remove benchmark isolation to reduce elapsed time.
+
 ## Validation contract
 
 Exercise both full and affected modes, including new/deleted targets,
