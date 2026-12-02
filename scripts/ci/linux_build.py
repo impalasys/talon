@@ -22,6 +22,16 @@ OPTIONS = [s.replace('--jobs=4', '--jobs=16').replace('--local_resources=cpu=4',
 OPTIONS += ['--platforms=' + PLATFORM]
 
 
+def command_options():
+    # Keep PRs and local/manual runs read-only. Trusted main pushes populate the
+    # shared action cache so later runners can reuse their compiled outputs.
+    upload = (os.environ.get('BUILDBUDDY_TRIGGER_EVENT') == 'push'
+              and os.environ.get('GIT_BRANCH') == 'main')
+    return [option for option in OPTIONS
+            if not option.startswith('--remote_upload_local_results=')] + [
+                '--remote_upload_local_results=' + str(upload).lower()]
+
+
 def git(*arguments):
     return subprocess.check_output(['git', *arguments], text=True).strip()
 
@@ -72,7 +82,7 @@ def bazel(phase, verb, arguments, output, result):
     with tempfile.TemporaryDirectory(prefix='talon-ci-bep-') as temporary:
         events = Path(temporary) / 'events.jsonl'
         identifier = str(uuid.uuid4())
-        command = ['bazel', verb, *OPTIONS, *arguments, '--color=no', '--curses=no',
+        command = ['bazel', verb, *command_options(), *arguments, '--color=no', '--curses=no',
                    '--profile=' + str(output / (phase + '.profile.gz')),
                    '--build_event_json_file=' + str(events), '--invocation_id=' + identifier]
         started = time.monotonic()
@@ -195,7 +205,7 @@ def run(output, full=False, dry_run=False):
         for test, installer in [('//ui:e2e', '//ui:playwright'),
                                 ('//packages/talon-chat:screenshots', '//packages/talon-chat:playwright')]:
             if test in selected:
-                subprocess.run(['bazel', 'run', *OPTIONS, installer, '--', 'install', '--with-deps', 'chromium'], check=True)
+                subprocess.run(['bazel', 'run', *command_options(), installer, '--', 'install', '--with-deps', 'chromium'], check=True)
         if result['targets']:
             patterns = output / 'targets.txt'
             patterns.write_text('\n'.join(result['targets']) + '\n')

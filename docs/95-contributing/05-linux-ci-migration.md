@@ -42,6 +42,18 @@ or failure; only the native **Talon CI** Workflow posts a BuildBuddy commit
 status. This follows the
 [BuildBuddy metadata guide](https://www.buildbuddy.io/docs/guide-metadata/).
 
+## Shared action cache
+
+Trusted `push` builds on `main` upload locally built action results to the shared
+BuildBuddy cache. PR builds and local/manual runs remain read-only, including
+manual runs that request full target selection. This applies to the main build,
+test, deployment UI, and browser-tool build commands. The comparison pilot keeps
+its original read-only configuration.
+
+Target selection and the requirement for fresh, uncached test results are
+unchanged. After a main build warms the cache, use BuildBuddy's action-cache hit
+counts and build-phase timings to measure reuse by subsequent runners.
+
 ## Validation contract
 
 Exercise both full and affected modes, including new/deleted targets,
@@ -86,9 +98,10 @@ Its exported profile and manifest give this baseline:
 
 Action times are parts of the build and can overlap; do not add them to the
 phase totals. RocksDB ran locally in this sample. A fresh or incomplete snapshot
-is a possible explanation, not a verified snapshot diagnosis. The runner also
-inherits `--remote_upload_local_results=false` from the comparison pilot, so
-locally built outputs do not warm the shared action cache. VM snapshots remain
+is a possible explanation, not a verified snapshot diagnosis. At the time of
+this baseline, the runner inherited `--remote_upload_local_results=false` from
+the comparison pilot, so locally built outputs did not warm the shared action
+cache. VM snapshots remain
 an independent source of cached outputs. Establish warm-cache behavior before
 attributing an improvement to crate extraction.
 
