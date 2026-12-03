@@ -2306,15 +2306,9 @@ mod tests {
     #[tokio::test]
     async fn serve_worker_http_binds_listener_and_surfaces_address_errors() {
         let handler = handler_with_auth(SchedulerRequestAuthenticator::deny_all());
-        let probe = tokio::net::TcpListener::bind("127.0.0.1:0")
-            .await
-            .expect("probe should bind");
-        let port = probe.local_addr().expect("probe addr").port();
-        drop(probe);
-
         let task = tokio::spawn(serve_worker_http(
             handler.clone(),
-            port.to_string(),
+            "0".to_string(),
             CancellationToken::new(),
         ));
         tokio::time::sleep(std::time::Duration::from_millis(50)).await;
