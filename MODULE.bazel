@@ -60,7 +60,7 @@ use_repo(maven, "maven")
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
 rust.toolchain(
     edition = "2021",
-    versions = ["1.95.0"],
+    versions = ["1.98.0"],
 )
 
 crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
