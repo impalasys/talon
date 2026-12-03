@@ -29,6 +29,18 @@ ordinary development binaries keep Cargo's default features.
 RocksDB's native C++ build uses four workers; other Cargo build scripts retain
 the Rust rules' default concurrency.
 
+Heap-profile builds link jemalloc's supported system-allocator override. This
+keeps profiling available when the Rust global allocator wraps `System` for
+Monty memory accounting. Set `MALLOC_CONF=prof:true,prof_active:true` and
+`_RJEM_MALLOC_CONF=prof:true,prof_active:true` before starting a heap-profile
+binary: Apple's override retains prefixed jemalloc symbols, while Linux uses
+the unprefixed configuration variable. The host binary tests exercise
+Rust allocation accounting and the application's profile/statistics output:
+
+```bash
+bazel test --config=heap-profile //:talon_server_test //:talon_worker_test //:talon_node_test --test_arg=heap_allocator_tests
+```
+
 Infrastructure, browser, and stress tests are explicit targets because they
 need Docker, browser installations, external services, or substantially more time:
 

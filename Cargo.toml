@@ -45,7 +45,7 @@ resolver = "2"
 [features]
 aws = ["bootstrap/aws", "dep:storage-eventbridge", "dep:storage-sqs", "dep:storage-dynamodb", "dep:aws-sdk-sqs"]
 cpu-profile = ["observability/cpu-profile"]
-heap-profile = ["observability/heap-profile", "dep:tikv-jemallocator", "tikv-jemallocator/profiling"]
+heap-profile = ["observability/heap-profile", "dep:tikv-jemalloc-sys", "tikv-jemalloc-sys/profiling"]
 rocksdb = ["bootstrap/rocksdb", "dep:storage-rocksdb"]
 
 [dependencies]
@@ -66,7 +66,7 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] 
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tempfile = "3.0"
-tikv-jemallocator = { version = "0.7", optional = true }
+tikv-jemalloc-sys = { version = "0.7", optional = true, features = ["override_allocator_on_supported_platforms"] }
 tokio = { version = "1.0", features = ["full"] }
 tokio-stream = { version = "0.1", features = ["net"] }
 tokio-util = { version = "0.7.18", features = ["rt"] }

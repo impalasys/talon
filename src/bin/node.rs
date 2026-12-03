@@ -51,8 +51,11 @@ use url::Url;
 use std::os::unix::fs::FileTypeExt;
 
 #[cfg(feature = "heap-profile")]
-#[global_allocator]
-static GLOBAL_ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+use tikv_jemalloc_sys as _;
+
+#[cfg(all(test, feature = "heap-profile"))]
+#[path = "../heap_allocator_tests.rs"]
+mod heap_allocator_tests;
 
 const DEFAULT_SESSION_DISPATCH_CONCURRENCY: usize = 16;
 

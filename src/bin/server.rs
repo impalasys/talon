@@ -31,8 +31,11 @@ use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 
 #[cfg(feature = "heap-profile")]
-#[global_allocator]
-static GLOBAL_ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+use tikv_jemalloc_sys as _;
+
+#[cfg(all(test, feature = "heap-profile"))]
+#[path = "../heap_allocator_tests.rs"]
+mod heap_allocator_tests;
 
 fn select_auth_config() -> AuthConfig {
     AuthConfig::jwt_platform()
