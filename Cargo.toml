@@ -59,8 +59,8 @@ futures = "0.3"
 google-cloud-pubsub = { package = "gcloud-pubsub", version = "1.8", default-features = false, features = ["auth", "rustls-tls", "jwt-aws-lc-rs"] }
 hyper = { version = "1", features = ["server", "http1", "http2"] }
 hyper-util = { version = "0.1", features = ["tokio", "server-auto", "server-graceful", "service"] }
-monty-pool = "0.0.21"
-monty-types = "0.0.21"
+monty-pool = "=1.7.0"
+monty-types = "=1.7.0"
 prost = "0.13"
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
 serde = { version = "1.0", features = ["derive"] }

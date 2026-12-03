@@ -33,6 +33,9 @@ use tokio_util::sync::CancellationToken;
 #[cfg(feature = "heap-profile")]
 use tikv_jemalloc_sys as _;
 
+#[global_allocator]
+static GLOBAL_ALLOCATOR: talon::monty::LimitedAllocator = talon::monty::LimitedAllocator;
+
 #[cfg(all(test, feature = "heap-profile"))]
 #[path = "../heap_allocator_tests.rs"]
 mod heap_allocator_tests;
