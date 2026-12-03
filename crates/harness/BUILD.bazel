@@ -11,6 +11,8 @@ talon_crate(
     # ACP advertises the runtime version, including in Bazel builds.
     rustc_env_files = ["//:cargo_env"],
     test_deps = ["//crates/test-support:test_support"],
+    test_data = ["//:talon-node"],
+    test_env = {"TALON_MONTY_BIN": "./$(rootpath //:talon-node)"},
     unit_tests = True,
     deps = [
         "//crates/config:config",
