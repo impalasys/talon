@@ -14,11 +14,15 @@ pub(crate) mod talon;
 
 use std::{env, ffi::OsStr, io, panic};
 
+pub use monty_alloc::LimitedAllocator;
 use monty_proto::{
     pb,
-    worker::{fatal_error_event, protocol_violation, Child, EventSink, HandleOutcome},
+    worker::{
+        fatal_error_event, protocol_violation, EventSink, HandleOutcome, SessionBudget, Worker,
+    },
     FrameError, FrameReader,
 };
+use monty_types::memory_limit_with_headroom;
 
 /// Runs the hidden Monty worker mode when requested by `monty-pool`.
 ///
@@ -28,7 +32,16 @@ pub fn run_if_requested() -> Option<i32> {
     if !is_subprocess_args(env::args_os()) {
         return None;
     }
-    Some(run())
+    // Match upstream's native worker stack budget without starting Talon or Tokio.
+    Some(
+        std::thread::Builder::new()
+            .name("monty-worker".to_string())
+            .stack_size(16 * 1024 * 1024)
+            .spawn(run)
+            .expect("start the Monty worker thread")
+            .join()
+            .unwrap_or(101),
+    )
 }
 
 fn is_subprocess_args(mut args: impl Iterator<Item = std::ffi::OsString>) -> bool {
@@ -39,25 +52,34 @@ fn is_subprocess_args(mut args: impl Iterator<Item = std::ffi::OsString>) -> boo
 fn run() -> i32 {
     install_panic_hook();
     let mut reader = FrameReader::new(io::stdin().lock());
-    let mut child = Child::default();
+    let mut child = Worker::default();
     let mut sink = StdoutSink;
+    // Establish the pristine worker baseline before decoding the first session.
+    apply_budget(child.session_budget());
 
     loop {
-        match reader.read::<pb::ParentRequest>() {
-            Ok(Some(request)) => match child.handle(request, &mut sink) {
-                Ok(HandleOutcome::Continue) => {}
-                Ok(HandleOutcome::Shutdown) => return 0,
-                Ok(HandleOutcome::Fatal) => return 4,
-                Err(FrameError::FrameTooLarge { len, max }) => {
-                    fatal(
-                        &child,
-                        &mut sink,
-                        &format!("response frame of {len} bytes exceeds maximum of {max} bytes"),
-                    );
-                    return 2;
+        match reader.read::<pb::ClientRequest>() {
+            Ok(Some(request)) => {
+                let outcome = child.handle(request, &mut sink);
+                // Reset/load may change or release a session's memory budget.
+                apply_budget(child.session_budget());
+                match outcome {
+                    Ok(HandleOutcome::Continue) => {}
+                    Ok(HandleOutcome::Shutdown) => return 0,
+                    Ok(HandleOutcome::Fatal) => return 4,
+                    Err(FrameError::FrameTooLarge { len, max }) => {
+                        fatal(
+                            &child,
+                            &mut sink,
+                            &format!(
+                                "response frame of {len} bytes exceeds maximum of {max} bytes"
+                            ),
+                        );
+                        return 2;
+                    }
+                    Err(_) => return 3,
                 }
-                Err(_) => return 3,
-            },
+            }
             Ok(None) => return 0,
             Err(FrameError::Decode(err)) => {
                 if sink
@@ -82,12 +104,25 @@ fn run() -> i32 {
 struct StdoutSink;
 
 impl EventSink for StdoutSink {
-    fn send(&mut self, event: &pb::ChildEvent) -> Result<(), FrameError> {
+    fn send(&mut self, event: &pb::WorkerEvent) -> Result<(), FrameError> {
         monty_proto::write_frame(&mut io::stdout(), event)
+    }
+
+    fn session_opened(&mut self, budget: SessionBudget) {
+        // Configure can carry the first request. Arm its ceiling before it runs.
+        apply_budget(budget);
     }
 }
 
-fn fatal(child: &Child, sink: &mut impl EventSink, message: &str) {
+fn apply_budget(budget: SessionBudget) {
+    monty_alloc::set_hard_limit(memory_limit_with_headroom(
+        budget.max_memory,
+        budget.type_check,
+    ))
+    .expect("Talon host binaries must install the Monty allocator");
+}
+
+fn fatal(child: &Worker, sink: &mut impl EventSink, message: &str) {
     eprintln!("monty subprocess fatal error: {message}");
     let _ = sink.send(&child.fatal_event(message));
 }

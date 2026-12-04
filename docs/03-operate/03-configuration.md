@@ -540,6 +540,19 @@ or elapsed timeout returns a retryable capacity error. Inline `code` plus
 side argument conversion, but they do not yet bound every allocation made while
 the Monty protocol returns a large value.
 
+Arguments passed from Python to `talon_tool` are capped at `1 MiB` and 64
+nesting levels. Results and tool arguments are also limited to 100,000 expanded
+values before rendering. Shared Python collections are expanded into bounded JSON
+without first copying their entire graph. Use mounted files/artifacts for
+larger data. Scalar and collection tags in the result's `value` field are
+preserved across the Monty 1.7 upgrade. Class/module values use a bounded
+`Repr` string, and cycle markers follow Monty 1.7's placeholder representation;
+callers consuming the old structured dataclass or cycle forms must adapt.
+
+The embedded worker enforces Monty 1.7's allocator-backed memory budget before
+executing the first session request. This caps allocator requests relative to
+the worker baseline; it is not an operating-system RSS or virtual-memory cap.
+
 Cancellation and timeout cleanup currently relies on `monty-pool`'s
 kill-on-drop behavior. The Talon reservation is released when the execution
 future is dropped, which can be before the child process has finished exiting.
@@ -549,7 +562,8 @@ serverless isolation should keep code execution restricted until that upstream
 fix is available.
 
 The Talon host binary embeds the Monty worker. Set `TALON_MONTY_BIN` only when
-an external runtime is intentionally required. Keep the worker listener private
+an external runtime is intentionally required, and ensure it speaks the same
+Monty 1.7 protocol. Keep the worker listener private
 and avoid granting the worker network egress solely for code execution; Monty
 code does not receive host networking, environment variables, or unrestricted
 host filesystem access.

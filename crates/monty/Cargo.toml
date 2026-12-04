@@ -6,7 +6,9 @@ license = "AGPL-3.0-only"
 publish = false
 
 [dependencies]
-monty-proto =  { version = "0.0.21", features = ["worker"] }
+monty-alloc = { version = "=1.7.0", features = ["exit-code"] }
+monty-proto = { version = "=1.7.0", features = ["worker"] }
+monty-types = "=1.7.0"
 
 [dev-dependencies]
 test-support = { path = "../test-support" }

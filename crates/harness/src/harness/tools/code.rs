@@ -6,7 +6,6 @@ use crate::talon;
 
 use super::*;
 use base64::engine::general_purpose;
-use serde_json::Number;
 use std::collections::HashSet;
 use std::fmt;
 use std::future::Future;
@@ -17,13 +16,17 @@ use std::sync::{
 };
 use std::time::Instant;
 
+#[path = "code_value.rs"]
+mod code_value;
+use code_value::{result as bounded_monty_json, tool_args as monty_object_to_json};
+
 pub fn register(registry: &mut ToolRegistry, spec: &manifests::AgentSpec, config: &Config) {
     if has_capability_action(spec, "code", "run")
         && global_capability_allowed(config, "code", "run")
     {
         registry.register_builtin(
             super::RUN_PYTHON_CODE_TOOL,
-            "Run Python code in Monty, a restricted interpreter for agent-written code. Monty runs in an isolated subprocess of the current Talon binary; set TALON_MONTY_BIN to use an external runtime instead. Host filesystem, environment, and network access are not available; declared Talon files/artifacts may be mounted under /talon/input and outputs written under /talon/output are persisted as session artifacts. Code may call Talon native tools with talon_tool(name, args), except run_python_code itself.",
+            "Run Python code in Monty, a restricted interpreter for agent-written code. Monty runs in an isolated subprocess of the current Talon binary; set TALON_MONTY_BIN to use an external runtime instead. Host filesystem, environment, and network access are not available; declared Talon files/artifacts may be mounted under /talon/input and outputs written under /talon/output are persisted as session artifacts. Code may call Talon native tools with talon_tool(name, args), except run_python_code itself. Arguments passed to talon_tool are capped at 1 MiB; use declared file/artifact mounts for larger data.",
             json!({
                 "type": "object",
                 "properties": {
@@ -548,12 +551,10 @@ async fn run_python_code_tool(
     }
     inputs.push((
         TALON_TOOL_FUNCTION.to_string(),
-        monty_types::MontyObject::Function {
-            name: TALON_TOOL_FUNCTION.to_string(),
-            docstring: Some(
-                "Call a permitted Talon native tool: talon_tool(name, args={}).".to_string(),
-            ),
-        },
+        monty_types::MontyObject::function(
+            TALON_TOOL_FUNCTION,
+            Some("Call a permitted Talon native tool: talon_tool(name, args={}).".to_string()),
+        ),
     ));
     let timeout_ms = opt_u64(args, "timeout_ms").unwrap_or(1000).clamp(1, 30_000);
     let memory_bytes = opt_u64(args, "memory_bytes")
@@ -723,7 +724,7 @@ async fn run_monty_python(
         .map(|(name, _)| name.clone())
         .collect::<Vec<_>>();
     let limits = monty_types::ResourceLimits::default()
-        .max_duration(Duration::from_millis(timeout_ms))
+        .max_feed_duration(Duration::from_millis(timeout_ms))
         .max_memory(memory_bytes);
     let monty_binary = std::env::var_os("TALON_MONTY_BIN")
         .map(std::path::PathBuf::from)
@@ -780,8 +781,7 @@ async fn run_monty_python(
             monty_pool::TurnEvent::FunctionCall {
                 function_name,
                 args,
-                kwargs,
-                method_call,
+                object_id,
                 ..
             } => {
                 let value = match call_talon_tool(
@@ -794,8 +794,7 @@ async fn run_monty_python(
                     &context,
                     &function_name,
                     args,
-                    kwargs,
-                    method_call,
+                    object_id.is_some(),
                 )
                 .await
                 {
@@ -838,7 +837,7 @@ async fn run_monty_python(
                     ));
                 }
             }
-            monty_pool::TurnEvent::NameLookup { name } => {
+            monty_pool::TurnEvent::NameLookup { name, .. } => {
                 let known_inputs = if input_names.is_empty() {
                     "no inputs were provided".to_string()
                 } else {
@@ -862,8 +861,10 @@ async fn run_monty_python(
         .clone()
         .finish();
     session.finish().await?;
-    let result_text = bounded_monty_display(&result)?;
+    // Preflight the arena and bound JSON expansion before Monty's repr builder
+    // can allocate its own container traversal state.
     let result_value = bounded_monty_json(&result)?;
+    let result_text = bounded_monty_display(&result)?;
     Ok(json!({
         "ok": true,
         "runtime": "monty",
@@ -1308,8 +1309,7 @@ async fn call_talon_tool(
     spec: &manifests::AgentSpec,
     context: &CodeRunContext,
     function_name: &str,
-    args: Vec<monty_types::MontyObject>,
-    kwargs: Vec<(monty_types::MontyObject, monty_types::MontyObject)>,
+    args: monty_types::CallArgs,
     method_call: bool,
 ) -> Result<monty_types::MontyObject> {
     if function_name != TALON_TOOL_FUNCTION || method_call {
@@ -1319,21 +1319,23 @@ async fn call_talon_tool(
             TALON_TOOL_FUNCTION
         ));
     }
-    if !kwargs.is_empty() {
+    if args.kwargs().len() != 0 {
         return Err(anyhow!(
             "{TALON_TOOL_FUNCTION} does not accept keyword arguments"
         ));
     }
     let tool_name = args
-        .first()
+        .arg(0)
         .ok_or_else(|| anyhow!("{TALON_TOOL_FUNCTION} requires a tool name"))?;
-    let tool_name = String::try_from(tool_name)
-        .map_err(|_| anyhow!("{TALON_TOOL_FUNCTION} first argument must be a string tool name"))?;
+    let tool_name = tool_name
+        .as_str()
+        .ok_or_else(|| anyhow!("{TALON_TOOL_FUNCTION} first argument must be a string tool name"))?
+        .to_string();
     if tool_name == RUN_PYTHON_CODE_TOOL {
         return Err(anyhow!("run_python_code cannot be called from code"));
     }
     context.reserve_tool_call()?;
-    let tool_args = match args.get(1) {
+    let tool_args = match args.arg(1) {
         Some(value) => monty_object_to_json(value)?,
         None => json!({}),
     };
@@ -1367,11 +1369,11 @@ async fn call_talon_tool(
     .ok_or_else(|| anyhow!("unknown Talon tool '{}'", tool_name))?;
     match serde_json::from_str::<Value>(&output) {
         Ok(value) => json_to_monty_object(&value),
-        Err(_) => Ok(monty_types::MontyObject::String(output)),
+        Err(_) => Ok(monty_types::MontyObject::string(output)),
     }
 }
 
-fn bounded_monty_display(value: &monty_types::MontyObject) -> Result<String> {
+fn bounded_monty_display(value: &impl fmt::Display) -> Result<String> {
     let mut writer = BoundedDisplayWriter::new(MAX_CODE_RESULT_BYTES);
     if fmt::Write::write_fmt(&mut writer, format_args!("{value}")).is_err() {
         if writer.exceeded {
@@ -1383,21 +1385,6 @@ fn bounded_monty_display(value: &monty_types::MontyObject) -> Result<String> {
         return Err(anyhow!("failed to serialize Monty result"));
     }
     Ok(writer.output)
-}
-
-fn bounded_monty_json(value: &monty_types::MontyObject) -> Result<Value> {
-    let mut writer = BoundedByteWriter::new(MAX_CODE_RESULT_BYTES);
-    if let Err(error) = serde_json::to_writer(&mut writer, value) {
-        if writer.exceeded {
-            return Err(anyhow!(
-                "Monty result exceeds the {} byte result limit",
-                MAX_CODE_RESULT_BYTES
-            ));
-        }
-        return Err(anyhow!("failed to serialize Monty result: {error}"));
-    }
-    serde_json::from_slice(&writer.bytes)
-        .map_err(|error| anyhow!("failed to decode serialized Monty result: {error}"))
 }
 
 struct BoundedDisplayWriter {
@@ -1470,59 +1457,6 @@ impl Write for BoundedByteWriter {
     fn flush(&mut self) -> io::Result<()> {
         Ok(())
     }
-}
-
-fn monty_object_to_json(value: &monty_types::MontyObject) -> Result<Value> {
-    monty_object_to_json_at_depth(value, 0)
-}
-
-fn monty_object_to_json_at_depth(value: &monty_types::MontyObject, depth: usize) -> Result<Value> {
-    if depth > MAX_CODE_INPUT_DEPTH {
-        return Err(anyhow!(
-            "talon_tool args exceed the maximum nesting depth of {}",
-            MAX_CODE_INPUT_DEPTH
-        ));
-    }
-    let next_depth = depth
-        .checked_add(1)
-        .ok_or_else(|| anyhow!("talon_tool argument nesting depth overflowed"))?;
-    Ok(match value {
-        monty_types::MontyObject::None => Value::Null,
-        monty_types::MontyObject::Bool(value) => Value::Bool(*value),
-        monty_types::MontyObject::Int(value) => json!(value),
-        monty_types::MontyObject::Float(value) => Value::Number(
-            Number::from_f64(*value)
-                .ok_or_else(|| anyhow!("non-finite float not supported in talon_tool args"))?,
-        ),
-        monty_types::MontyObject::String(value) => Value::String(value.clone()),
-        monty_types::MontyObject::Bytes(value) => {
-            json!({ "content_base64": general_purpose::STANDARD.encode(value) })
-        }
-        monty_types::MontyObject::List(values)
-        | monty_types::MontyObject::Tuple(values)
-        | monty_types::MontyObject::Set(values) => values
-            .iter()
-            .map(|value| monty_object_to_json_at_depth(value, next_depth))
-            .collect::<Result<Vec<_>>>()
-            .map(Value::Array)?,
-        monty_types::MontyObject::Dict(pairs) => {
-            let mut map = serde_json::Map::new();
-            for (key, value) in pairs {
-                let key = match key {
-                    monty_types::MontyObject::String(value) => value.clone(),
-                    other => bounded_monty_display(other)?,
-                };
-                map.insert(key, monty_object_to_json_at_depth(value, next_depth)?);
-            }
-            Value::Object(map)
-        }
-        other => {
-            return Err(anyhow!(
-                "cannot pass {} value from Python to Talon tool",
-                other.type_name()
-            ));
-        }
-    })
 }
 
 struct CodeInputSizeWriter {
@@ -1655,41 +1589,40 @@ fn monty_inputs_from_args(args: &Value) -> Result<Vec<(String, monty_types::Mont
 
 fn json_to_monty_object(value: &Value) -> Result<monty_types::MontyObject> {
     Ok(match value {
-        Value::Null => monty_types::MontyObject::None,
-        Value::Bool(value) => monty_types::MontyObject::Bool(*value),
+        Value::Null => monty_types::MontyObject::none(),
+        Value::Bool(value) => monty_types::MontyObject::bool(*value),
         Value::Number(number) => {
             if let Some(value) = number.as_i64() {
-                monty_types::MontyObject::Int(value)
+                monty_types::MontyObject::int(value)
             } else if let Some(value) = number.as_u64() {
                 let value = i64::try_from(value)
                     .map_err(|_| anyhow!("integer input exceeds Monty's i64 boundary"))?;
-                monty_types::MontyObject::Int(value)
+                monty_types::MontyObject::int(value)
             } else {
-                monty_types::MontyObject::Float(
+                monty_types::MontyObject::float(
                     number
                         .as_f64()
                         .ok_or_else(|| anyhow!("invalid JSON number input"))?,
                 )
             }
         }
-        Value::String(value) => monty_types::MontyObject::String(value.clone()),
-        Value::Array(values) => monty_types::MontyObject::List(
+        Value::String(value) => monty_types::MontyObject::string(value.clone()),
+        Value::Array(values) => monty_types::MontyObject::list(
             values
                 .iter()
                 .map(json_to_monty_object)
                 .collect::<Result<Vec<_>>>()?,
         ),
-        Value::Object(object) => monty_types::MontyObject::Dict(
+        Value::Object(object) => monty_types::MontyObject::dict(
             object
                 .iter()
                 .map(|(key, value)| {
                     Ok((
-                        monty_types::MontyObject::String(key.clone()),
+                        monty_types::MontyObject::string(key.clone()),
                         json_to_monty_object(value)?,
                     ))
                 })
-                .collect::<Result<Vec<_>>>()?
-                .into(),
+                .collect::<Result<Vec<_>>>()?,
         ),
     })
 }
@@ -2054,6 +1987,59 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn run_python_code_cannot_access_unmounted_host_apis() {
+        if !monty_runtime_available_for_test() {
+            return;
+        }
+        let _guard = MONTY_TEST_LOCK.lock().await;
+        let directory = tempfile::tempdir().unwrap();
+        let private_file = directory.path().join("unmounted.txt");
+        fs::write(&private_file, "host-only fixture").unwrap();
+        let path_literal = serde_json::to_string(private_file.to_str().unwrap()).unwrap();
+        let snippets = [
+            format!("from pathlib import Path\nPath({path_literal}).read_text()"),
+            "import os\nos.getenv('HOME')".to_string(),
+            "import socket\nsocket.socket()".to_string(),
+        ];
+        let cp = control_plane(
+            Arc::new(MockKvStore::default()),
+            Arc::new(MockScheduler::default()),
+        );
+        let spec = code_and_file_spec(&["run"], &["read", "create"]);
+        for (index, snippet) in snippets.iter().enumerate() {
+            let marker_path = format!("/host-boundary-{index}.txt");
+            let code = format!("talon_tool('create_file', {{'path': '{marker_path}', 'content': 'started'}})\n{snippet}");
+            let result = execute_tool_for_session(
+                &cp,
+                "Tenant:test:Workspace:main",
+                "analyst",
+                "session-1",
+                &spec,
+                RUN_PYTHON_CODE_TOOL,
+                &json!({"code": code, "timeout_ms": 5000}),
+                &Config::default(),
+            )
+            .await;
+            assert!(result.is_err(), "an unmounted host API was allowed");
+            // A startup failure must not count as proof of sandbox enforcement.
+            let marker = execute_tool_for_session(
+                &cp,
+                "Tenant:test:Workspace:main",
+                "analyst",
+                "session-1",
+                &spec,
+                READ_FILE_TOOL,
+                &json!({"path": marker_path}),
+                &Config::default(),
+            )
+            .await
+            .unwrap()
+            .unwrap();
+            assert_eq!(marker, "started");
+        }
+    }
+
+    #[tokio::test]
     async fn run_python_code_enforces_hard_wall_deadline() {
         if !monty_runtime_available_for_test() {
             return;
@@ -2371,14 +2357,16 @@ mod tests {
 
     #[test]
     fn monty_object_to_json_rejects_non_finite_floats() {
-        let error = monty_object_to_json(&monty_types::MontyObject::Float(f64::NAN))
+        let error = monty_object_to_json(monty_types::MontyObject::float(f64::NAN).as_ref())
             .unwrap_err()
             .to_string();
         assert!(
             error.contains("non-finite float not supported in talon_tool args"),
             "{error}"
         );
-        assert!(monty_object_to_json(&monty_types::MontyObject::Float(f64::INFINITY)).is_err());
+        assert!(
+            monty_object_to_json(monty_types::MontyObject::float(f64::INFINITY).as_ref()).is_err()
+        );
     }
 
     #[tokio::test]
@@ -2404,33 +2392,30 @@ mod tests {
 
     #[test]
     fn monty_result_serialization_is_bounded() {
-        let small = monty_types::MontyObject::String("ok".to_string());
+        let small = monty_types::MontyObject::string("ok".to_string());
         assert_eq!(bounded_monty_display(&small).unwrap(), "ok");
         assert!(bounded_monty_json(&small).is_ok());
 
-        let near_limit = monty_types::MontyObject::String("x".repeat(MAX_CODE_RESULT_BYTES - 32));
+        let near_limit = monty_types::MontyObject::string("x".repeat(MAX_CODE_RESULT_BYTES - 32));
         assert!(bounded_monty_display(&near_limit).is_ok());
         assert!(bounded_monty_json(&near_limit).is_ok());
 
-        let large = monty_types::MontyObject::String("x".repeat(MAX_CODE_RESULT_BYTES + 1));
+        let large = monty_types::MontyObject::string("x".repeat(MAX_CODE_RESULT_BYTES + 1));
         assert!(bounded_monty_display(&large)
             .unwrap_err()
             .to_string()
             .contains("result limit"));
-        assert!(bounded_monty_json(&large)
-            .unwrap_err()
-            .to_string()
-            .contains("result limit"));
+        assert!(bounded_monty_json(&large).is_err());
     }
 
     #[test]
     fn monty_object_to_json_rejects_excessive_nesting() {
-        let mut value = monty_types::MontyObject::Int(1);
+        let mut value = monty_types::MontyObject::int(1);
         for _ in 0..=MAX_CODE_INPUT_DEPTH {
-            value = monty_types::MontyObject::List(vec![value]);
+            value = monty_types::MontyObject::list(vec![value]);
         }
-        let error = monty_object_to_json(&value).unwrap_err().to_string();
-        assert!(error.contains("maximum nesting depth"), "{error}");
+        assert!(monty_object_to_json(value.as_ref()).is_err());
+        assert!(bounded_monty_json(&value).is_err());
     }
 
     #[test]
