@@ -40,10 +40,9 @@ js_run_binary(
     # A sandboxed build must not create Astro telemetry state in the user home.
     env = {"ASTRO_TELEMETRY_DISABLED": "1"},
     chdir = package_name(),
-    out_dirs = [
-        "dist",
-        ".blume",
-    ],
+    # .blume is scratch space and includes package-manager symlinks that are
+    # invalid outside the action. Only the published site is an output.
+    out_dirs = ["dist"],
     patch_node_fs = False,
     tool = ":blume",
     visibility = ["//visibility:public"],
