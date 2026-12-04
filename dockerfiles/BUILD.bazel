@@ -117,22 +117,6 @@ pkg_files(
     target_compatible_with = LINUX,
 )
 
-select_file(
-    name = "monty_binary",
-    srcs = "@pypi//pydantic_monty_runtime:extracted_whl_files",
-    subpath = "bin/monty",
-    target_compatible_with = LINUX,
-)
-
-pkg_files(
-    name = "monty_files",
-    srcs = [":monty_binary"],
-    attributes = pkg_attributes(mode = "0755"),
-    prefix = "usr/local/bin",
-    strip_prefix = strip_prefix.files_only(),
-    target_compatible_with = LINUX,
-)
-
 write_file(
     name = "pytest_entry",
     out = "pytest",
@@ -158,14 +142,11 @@ pkg_files(
 ) for name, link, target in [
     ("python_alias", "opt/talon-e2e-venv/bin/python", "/usr/local/bin/python3"),
     ("python3_alias", "opt/talon-e2e-venv/bin/python3", "/usr/local/bin/python3"),
-    ("monty_alias", "opt/talon-monty-venv/bin/monty", "/usr/local/bin/monty"),
 ]]
 
 pkg_tar(
     name = "python_tools",
     srcs = [
-        ":monty_alias",
-        ":monty_files",
         ":pytest_file",
         ":python3_alias",
         ":python_alias",

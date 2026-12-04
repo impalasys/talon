@@ -128,13 +128,14 @@ bazel build //:release-dist
 
 `rules_oci` assembles runtime, benchmark, UI, and ACP images from Bazel outputs.
 Base images are pinned by digest. Debian packages come from a fixed snapshot;
-Python/Monty wheels and the Docker client are checksum-pinned. Stable dependency,
+Python wheels and the Docker client are checksum-pinned. Stable dependency,
 configuration, and application layers are separate so code changes reuse the
 other layers. Image assembly needs no Docker daemon or Docker Buildx.
 `oci_load` loads an image locally; `oci_push` publishes directly to the registry.
 
-The runtime retains the Python E2E tools, Monty, Docker client, curl, and the
-model catalog. The ACP developer-tool sandbox packages pinned native coding
+The runtime embeds Monty in the Bazel-built Talon host binaries and retains the
+Python E2E tools, Docker client, curl, and model catalog. It does not bundle a
+second Monty executable from PyPI. The ACP developer-tool sandbox packages pinned native coding
 agents and the locked Claude ACP JavaScript adapter using maintained rules. It also includes the
 Debian build toolchain, a generated CA bundle, and an unprivileged `codex` user
 with writable home/config/workspace directories. No application image uses a

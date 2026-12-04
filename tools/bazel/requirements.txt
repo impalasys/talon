@@ -5,5 +5,3 @@ hatchling==1.33.0
 PyYAML>=6,<7
 
 grpcio-tools==1.85.4
-
-pydantic-monty-runtime==0.0.21

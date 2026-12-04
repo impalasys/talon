@@ -1722,6 +1722,10 @@ mod tests {
     use talon::control::scheduler::SchedulerBackend;
     use tokio::sync::Mutex;
 
+    // These integration cases share the process-wide code-execution limiter.
+    // Start each case's deadline only after the preceding case has released it.
+    static MONTY_TEST_LOCK: Mutex<()> = Mutex::const_new(());
+
     #[derive(Default)]
     struct MockScheduler {
         scheduled: Mutex<Vec<ScheduleWakeupRequest>>,
@@ -2017,6 +2021,7 @@ mod tests {
         if !monty_runtime_available_for_test() {
             return;
         }
+        let _guard = MONTY_TEST_LOCK.lock().await;
         let kv = Arc::new(MockKvStore::default());
         let scheduler = Arc::new(MockScheduler::default());
         let cp = control_plane(kv, scheduler);
@@ -2033,7 +2038,7 @@ mod tests {
                     "values": [1, 2, 3],
                     "offset": 4
                 },
-                "timeout_ms": 1000,
+                "timeout_ms": 5000,
                 "memory_bytes": 1048576
             }),
             &Config::default(),
@@ -2053,33 +2058,46 @@ mod tests {
         if !monty_runtime_available_for_test() {
             return;
         }
+        let _guard = MONTY_TEST_LOCK.lock().await;
         let kv = Arc::new(MockKvStore::default());
         let scheduler = Arc::new(MockScheduler::default());
         let cp = control_plane(kv, scheduler);
+        let spec = code_and_file_spec(&["run"], &["read", "create"]);
         let started = Instant::now();
-        let error = execute_tool_for_session(
+        execute_tool_for_session(
             &cp,
             "Tenant:test:Workspace:main",
             "analyst",
             "session-1",
-            &code_spec(&["run"]),
+            &spec,
             RUN_PYTHON_CODE_TOOL,
             &json!({
-                "code": "while True: pass",
-                "timeout_ms": 100,
+                "code": "talon_tool('create_file', {'path': '/deadline-started.txt', 'content': 'started'})\nwhile True: pass",
+                "timeout_ms": 3000,
                 "memory_bytes": 1048576,
                 "persist_outputs": false
             }),
             &Config::default(),
         )
         .await
-        .unwrap_err()
-        .to_string();
-        assert!(started.elapsed() < Duration::from_secs(3));
-        assert!(
-            error.contains("deadline") || error.contains("timeout"),
-            "{error}"
-        );
+        .unwrap_err();
+        assert!(started.elapsed() < Duration::from_secs(6));
+        // Prove the snippet ran before timing out, rather than accepting a
+        // spawn/checkout failure as evidence that an infinite loop was stopped.
+        let marker = execute_tool_for_session(
+            &cp,
+            "Tenant:test:Workspace:main",
+            "analyst",
+            "session-1",
+            &spec,
+            READ_FILE_TOOL,
+            &json!({"path": "/deadline-started.txt"}),
+            &Config::default(),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        assert_eq!(marker, "started");
     }
 
     #[tokio::test]
@@ -2087,6 +2105,7 @@ mod tests {
         if !monty_runtime_available_for_test() {
             return;
         }
+        let _guard = MONTY_TEST_LOCK.lock().await;
         let kv = Arc::new(MockKvStore::default());
         let scheduler = Arc::new(MockScheduler::default());
         let cp = control_plane(kv, scheduler);
@@ -2099,7 +2118,7 @@ mod tests {
             RUN_PYTHON_CODE_TOOL,
             &json!({
                 "code": "from pathlib import Path\nPath('/talon/output/too-large.bin').write_bytes(b'x' * (25 * 1024 * 1024 + 1))",
-                "timeout_ms": 3000,
+                "timeout_ms": 5000,
                 "memory_bytes": 128 * 1024 * 1024,
                 "persist_outputs": false
             }), &Config::default(),
@@ -2118,6 +2137,7 @@ mod tests {
         if !monty_runtime_available_for_test() {
             return;
         }
+        let _guard = MONTY_TEST_LOCK.lock().await;
         let kv = Arc::new(MockKvStore::default());
         let scheduler = Arc::new(MockScheduler::default());
         let cp = control_plane(kv, scheduler);
@@ -2130,7 +2150,7 @@ mod tests {
             RUN_PYTHON_CODE_TOOL,
             &json!({
                 "code": "from pathlib import Path\nroot = Path('/talon/output')\nfor index in range(101):\n    (root / f'dir-{index}').mkdir()",
-                "timeout_ms": 3000,
+                "timeout_ms": 5000,
                 "memory_bytes": 1048576,
                 "persist_outputs": false
             }), &Config::default(),
@@ -2201,6 +2221,7 @@ mod tests {
         if !monty_runtime_available_for_test() {
             return;
         }
+        let _guard = MONTY_TEST_LOCK.lock().await;
         let kv = Arc::new(MockKvStore::default());
         let scheduler = Arc::new(MockScheduler::default());
         let cp = control_plane(kv, scheduler);
@@ -2239,14 +2260,14 @@ mod tests {
                         "mount_path": "input.txt"
                     }
                 ],
-                "timeout_ms": 1000
+                "timeout_ms": 5000
             }), &Config::default(),
         )
         .await
         .unwrap()
         .unwrap();
         let value: Value = serde_json::from_str(&output).unwrap();
-        assert_eq!(value["value"], "hello mount");
+        assert_eq!(value["value"], json!({"String": "hello mount"}));
         assert_eq!(
             value["mountedInputs"][0]["mountPath"],
             "/talon/input/input.txt"
@@ -2265,8 +2286,7 @@ mod tests {
         .await
         .unwrap()
         .unwrap();
-        let read: Value = serde_json::from_str(&read).unwrap();
-        assert_eq!(read["content"], "HELLO MOUNT");
+        assert_eq!(read, "HELLO MOUNT");
     }
 
     #[tokio::test]
@@ -2608,6 +2628,7 @@ mod tests {
         if !monty_runtime_available_for_test() {
             return;
         }
+        let _guard = MONTY_TEST_LOCK.lock().await;
         let kv = Arc::new(MockKvStore::default());
         let scheduler = Arc::new(MockScheduler::default());
         let cp = control_plane(kv, scheduler);
@@ -2639,8 +2660,8 @@ mod tests {
             &spec,
             RUN_PYTHON_CODE_TOOL,
             &json!({
-                "code": "talon_tool('read_file', {'path': '/datasets/tool.txt'})['content']",
-                "timeout_ms": 1000
+                "code": "talon_tool('read_file', {'path': '/datasets/tool.txt'})",
+                "timeout_ms": 5000
             }),
             &Config::default(),
         )
@@ -2648,7 +2669,7 @@ mod tests {
         .unwrap()
         .unwrap();
         let value: Value = serde_json::from_str(&output).unwrap();
-        assert_eq!(value["value"], "hello tool");
+        assert_eq!(value["value"], json!({"String": "hello tool"}));
 
         let mut files_disabled = Config::default();
         files_disabled.capabilities.insert(
@@ -2666,7 +2687,7 @@ mod tests {
             RUN_PYTHON_CODE_TOOL,
             &json!({
                 "code": "talon_tool('read_file', {'path': '/datasets/tool.txt'})",
-                "timeout_ms": 1000
+                "timeout_ms": 5000
             }),
             &files_disabled,
         )
@@ -2687,7 +2708,7 @@ mod tests {
             RUN_PYTHON_CODE_TOOL,
             &json!({
                 "code": "talon_tool('run_python_code', {'code': '1 + 1'})",
-                "timeout_ms": 1000
+                "timeout_ms": 5000
             }),
             &Config::default(),
         )
