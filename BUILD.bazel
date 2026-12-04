@@ -141,7 +141,8 @@ rust_library(
 
 rust_binary(
     name = "talon-server",
-    srcs = ["src/bin/server.rs"],
+    srcs = ["src/bin/server.rs", "src/heap_allocator_tests.rs"],
+    crate_root = "src/bin/server.rs",
     aliases = aliases(),
     compile_data = ["src/control/security/test_rsa_private_key.pem"],
     crate_features = _FEATURES,
@@ -165,7 +166,7 @@ rust_binary(
         "//crates/security:security",
     ] + select({
         "//:heap-profile": crate_deps(
-            ["tikv-jemallocator"],
+            ["tikv-jemalloc-sys"],
             package_name = "tools/bazel",
         ),
         "//conditions:default": [],
@@ -174,7 +175,8 @@ rust_binary(
 
 rust_binary(
     name = "talon-worker",
-    srcs = ["src/bin/worker.rs"],
+    srcs = ["src/bin/worker.rs", "src/heap_allocator_tests.rs"],
+    crate_root = "src/bin/worker.rs",
     aliases = aliases(),
     compile_data = ["src/control/security/test_rsa_private_key.pem"],
     crate_features = _FEATURES,
@@ -220,7 +222,7 @@ rust_binary(
         "//conditions:default": [],
     }) + select({
         "//:heap-profile": crate_deps(
-            ["tikv-jemallocator"],
+            ["tikv-jemalloc-sys"],
             package_name = "tools/bazel",
         ),
         "//conditions:default": [],
@@ -245,7 +247,8 @@ rust_binary(
 
 rust_binary(
     name = "talon-node",
-    srcs = ["src/bin/node.rs"],
+    srcs = ["src/bin/node.rs", "src/heap_allocator_tests.rs"],
+    crate_root = "src/bin/node.rs",
     aliases = aliases(),
     compile_data = ["src/control/security/test_rsa_private_key.pem"],
     crate_features = _FEATURES,
@@ -277,7 +280,7 @@ rust_binary(
         "//crates/worker:worker",
     ] + select({
         "//:heap-profile": crate_deps(
-            ["tikv-jemallocator"],
+            ["tikv-jemalloc-sys"],
             package_name = "tools/bazel",
         ),
         "//conditions:default": [],
@@ -404,12 +407,22 @@ _BIN_TEST_DEPS = {
         crate = ":talon-" + name,
         crate_features = _FEATURES,
         edition = "2021",
+        env = select({
+            ":heap-profile": {
+                "MALLOC_CONF": "prof:true,prof_active:true",
+                "_RJEM_MALLOC_CONF": "prof:true,prof_active:true",
+            },
+            "//conditions:default": {},
+        }),
         proc_macro_deps = all_crate_deps(
             proc_macro_dev = True,
         ),
         deps = all_crate_deps(
             normal_dev = True,
-        ) + _BIN_TEST_DEPS[name],
+        ) + _BIN_TEST_DEPS[name] + select({
+            ":heap-profile": crate_deps(["tempfile"]),
+            "//conditions:default": [],
+        }),
     )
     for name in [
         "server",

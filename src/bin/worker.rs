@@ -81,8 +81,11 @@ use tracing::Instrument;
 use url::Url;
 
 #[cfg(feature = "heap-profile")]
-#[global_allocator]
-static GLOBAL_ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+use tikv_jemalloc_sys as _;
+
+#[cfg(all(test, feature = "heap-profile"))]
+#[path = "../heap_allocator_tests.rs"]
+mod heap_allocator_tests;
 
 #[cfg(test)]
 const HEALTHY_PULL_RUNTIME_RESET: std::time::Duration = std::time::Duration::from_millis(50);
