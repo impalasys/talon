@@ -27,7 +27,7 @@ jobs:
       head: ${{ steps.fetch.outputs.head }}
     steps:
       # Never check out or execute PR code in this credential-bearing job.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
@@ -163,7 +163,7 @@ jobs:
       CHROMATIC_BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
       CHROMATIC_SLUG: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           persist-credentials: false
@@ -185,7 +185,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: desktop
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v7
       with:
         persist-credentials: false
     - uses: ./.github/actions/setup-bazel
