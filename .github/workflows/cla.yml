@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: node --test .github/scripts/cla.test.js
 
   validate:
@@ -40,7 +40,7 @@ jobs:
     steps:
       # pull_request_target checks out the base commit; issue_comment checks out
       # the default branch. Neither path executes contributor-controlled code.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Publish CLA status
