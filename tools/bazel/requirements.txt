@@ -1,6 +1,6 @@
 -r ../../tests/requirements.txt
 protobuf>=7.35.1,<8
-pytest>=8,<9
+pytest>=9.2.0,<10
 hatchling==1.33.0
 PyYAML>=6,<7
 
