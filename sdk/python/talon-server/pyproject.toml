@@ -11,7 +11,7 @@ requires-python = ">=3.10"
 license = "AGPL-3.0-only"
 
 [project.optional-dependencies]
-test = ["pytest>=8,<9"]
+test = ["pytest>=8,<10"]
 
 [tool.hatch.build]
 ignore-vcs = true
