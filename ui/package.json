@@ -38,7 +38,7 @@
     "js-yaml": "^5.5.0",
     "lucide-react": "^0.400.0",
     "react": "19.3.1",
-    "react-aria-components": "^1.22.1",
+    "react-aria-components": "^1.23.0",
     "react-dom": "19.3.1",
     "streamdown": "^2.8.1",
     "tailwind-merge": "^3.7.1",
