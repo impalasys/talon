@@ -9,7 +9,7 @@ publish = false
 anyhow =  "1.0"
 async-trait =  "0.1"
 base64 =  "0.21"
-bollard =  "0.20"
+bollard =  "0.22"
 jsonwebtoken =  { version = "11.0", features = ["rust_crypto"] }
 rustls =  { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
 serde =  { version = "1.0", features = ["derive"] }
